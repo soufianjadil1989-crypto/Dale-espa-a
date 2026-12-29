@@ -285,6 +285,8 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 let db = null, allAds = [], selectedCategory = "Todos", selectedFiles = [];
 let viewerMedia = [], viewerIndex = 0;
 let activeChatAd = null, chatChannel = null, unreadCount = 0;
+let alertAudioCtx = null;
+const baseTitle = document.title;
 const renderedMsgIds = new Set();
 
 const $ = id => document.getElementById(id);
@@ -533,23 +535,50 @@ async function enableAlerts() {
   }
 }
 
+function playBeep() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!alertAudioCtx) alertAudioCtx = new AudioCtx();
+    const osc = alertAudioCtx.createOscillator();
+    const gain = alertAudioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gain.gain.value = 0.08;
+    osc.connect(gain);
+    gain.connect(alertAudioCtx.destination);
+    osc.start();
+    osc.stop(alertAudioCtx.currentTime + 0.16);
+  } catch {}
+}
+
 function updateInboxBadge() {
   const btn = $("inboxNavBtn");
   if (!btn) return;
   btn.textContent = unreadCount > 0 ? `💬 Mis chats (${unreadCount})` : "💬 Mis chats";
+  document.title = unreadCount > 0 ? `(${unreadCount}) ${baseTitle}` : baseTitle;
+}
+
+function isMyMessage(msg) {
+  const myName = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").trim().toLowerCase();
+  return Boolean(myName && safeText(msg.sender_name).trim().toLowerCase() === myName);
 }
 
 function bumpUnread(msg) {
+  if (!msg || isMyMessage(msg)) return;
   const isCurrentChat = activeChatAd && String(msg.ad_id) === adKey(activeChatAd);
   if (isCurrentChat && document.visibilityState === "visible") return;
 
   unreadCount += 1;
   updateInboxBadge();
+  playBeep();
 
   if ("Notification" in window && Notification.permission === "granted") {
     try {
       new Notification(`Mensaje nuevo · ${safeText(msg.sender_name)}`, {
-        body: safeText(msg.body)
+        body: safeText(msg.body),
+        icon: "./1798547922186.png",
+        tag: "msg-" + String(msg.ad_id)
       });
     } catch {}
   }
@@ -559,15 +588,23 @@ function startGlobalMessageAlerts() {
   if (!db) return;
   db.channel("global-messages-alerts")
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
-      bumpUnread(payload.new);
-      if (activeChatAd && String(payload.new.ad_id) === adKey(activeChatAd)) {
-        appendMessage(payload.new);
+      const msg = payload.new;
+      if (!msg) return;
+      bumpUnread(msg);
+      if (activeChatAd && String(msg.ad_id) === adKey(activeChatAd)) {
+        appendMessage(msg);
       }
     })
-    .subscribe();
+    .subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        setStatus("Alertas en tiempo real activas.");
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        setStatus("Error Realtime (" + status + "): revisa supabase_realtime en messages.", true);
+      }
+    });
 }
 
-/* MIS CHATS (DESDE SUPABASE, FUNCIONA EN CUALQUIER DISPOSITIVO) */
+/* MIS CHATS */
 async function openInbox() {
   enableAlerts();
   unreadCount = 0;
