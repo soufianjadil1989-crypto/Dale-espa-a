@@ -313,6 +313,7 @@ textarea{min-height:100px;resize:vertical}
 const SUPABASE_URL = "https://eutrcdacayemnowtbeon.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
 const STORAGE_BUCKET = "ad-images";
+const DOWNLOAD_URL = "./tusanuncios-app.html"; // بدّلو لرابط .apk في GitHub Releases إلا بغيتي APK
 const MAX_IMAGES = 15, MAX_VIDEOS = 3;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 
@@ -337,33 +338,44 @@ function updateInstallButtonUI() {
     btn.classList.remove("is-installed");
   }
 }
+function triggerDirectDownload(url = DOWNLOAD_URL) {
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = url.split("/").pop() || "TusAnuncios.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 async function installPWA() {
   const btn = $("installAppBtn");
-  if (isStandaloneMode()) { updateInstallButtonUI(); return; }
+  if (isStandaloneMode()) {
+    updateInstallButtonUI();
+    setStatus("التطبيق مثبت ويعمل في وضع مستقل.");
+    return;
+  }
   if (deferredInstallPrompt) {
     btn.disabled = true;
-    deferredInstallPrompt.prompt();
-    const res = await deferredInstallPrompt.userChoice.catch(() => null);
+    const promptEvent = deferredInstallPrompt;
     deferredInstallPrompt = null;
+    promptEvent.prompt();
+    const res = await promptEvent.userChoice.catch(() => null);
     btn.disabled = false;
     if (res?.outcome === "accepted") {
       updateInstallButtonUI();
-      setStatus("Aplicación instalada.");
+      setStatus("تم تثبيت التطبيق.");
+      return;
     }
-    return;
   }
-  if ("serviceWorker" in navigator) {
-    try { await navigator.serviceWorker.register("./sw.js"); } catch {}
-  }
+  triggerDirectDownload();
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   setStatus(
     isIOS
-      ? 'En Safari: pulsa Compartir (↑) y elige "Añadir a pantalla de inicio".'
-      : 'Si no se abre el cuadro automático, usa el menú del navegador (⋮) → "Instalar aplicación".'
+      ? 'بدأ التحميل؛ وللتثبيت على الشاشة: Safari ← مشاركة (↑) ← "إضافة إلى الشاشة الرئيسية".'
+      : 'بدأ تحميل الملف؛ ويمكنك أيضاً التثبيت من قائمة المتصفح (⋮) ← "تثبيت التطبيق".'
   );
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; updateInstallButtonUI(); });
-window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; updateInstallButtonUI(); setStatus("Aplicación instalada."); });
+window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; updateInstallButtonUI(); setStatus("تم تثبيت التطبيق."); });
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
