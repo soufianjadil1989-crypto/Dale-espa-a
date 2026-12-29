@@ -4,21 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TusAnuncios — Compra, vende y encuentra en España</title>
-  <meta name="description" content="Portal de anuncios clasificados en España: vehículos, vivienda, empleo, electrónica y servicios con contacto directo." />
-  <meta property="og:title" content="TusAnuncios — Anuncios en España" />
-  <meta property="og:description" content="Publica gratis y contacta por WhatsApp en tu ciudad." />
+  <meta name="description" content="TusAnuncios: portal de anuncios clasificados en España. Vehículos, vivienda, empleo, electrónica y servicios con contacto directo por WhatsApp." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://tusanuncios.github.io/" />
+  <meta property="og:site_name" content="TusAnuncios" />
+  <meta property="og:title" content="TusAnuncios — Compra, vende y encuentra en España" />
+  <meta property="og:description" content="Publica gratis en segundos y contacta por WhatsApp en tu ciudad." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tusanuncios.github.io/" />
+
   <style>
     :root {
       --green: #146c43;
       --green-dark: #0f5132;
       --green-soft: #eaf5ef;
-      --bg: #f6f8f7;
+      --bg: #f4f6f5;
       --card: #ffffff;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
-      --radius: 14px;
+      --danger: #dc2626;
+      --radius: 16px;
+    }
+
+    body.dark {
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --bg: #0b110e;
+      --card: #131c18;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #24332c;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,153 +46,191 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
 
     /* Header */
     header {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(255,255,255,0.96);
+      background: color-mix(in srgb, var(--card) 94%, transparent);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 13px 0; flex-wrap: wrap;
+      gap: 12px; padding: 12px 0; flex-wrap: wrap;
     }
     .brand {
       display: flex; align-items: center; gap: 8px;
       font-size: 1.35rem; font-weight: 900; color: var(--green); text-decoration: none;
     }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #198754; }
-    .nav-links { display: flex; gap: 16px; font-size: 0.94rem; color: var(--muted); }
-    .nav-links a { color: inherit; text-decoration: none; font-weight: 600; }
-    .nav-links a:hover { color: var(--green); }
-    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #16a34a; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .btn {
-      border: 0; border-radius: 10px; padding: 10px 15px;
-      font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: 0.18s ease;
+      border: 0; border-radius: 12px; padding: 10px 14px;
+      font-weight: 700; cursor: pointer; font-size: 0.9rem; transition: 0.15s ease;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
     }
     .btn-primary { background: var(--green); color: #fff; }
     .btn-primary:hover { background: var(--green-dark); }
     .btn-soft { background: var(--green-soft); color: var(--green); }
-    .btn-wa { background: #16a34a; color: #fff; text-decoration: none; }
+    .btn-wa { background: #16a34a; color: #fff; }
     .btn-wa:hover { background: #15803d; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
 
-    /* Hero */
+    /* Hero + Wallapop-like Search */
     .hero {
-      background: linear-gradient(180deg, #e9f5ee 0%, var(--bg) 100%);
-      padding: 34px 0 26px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--green-soft) 0%, var(--bg) 100%);
+      padding: 28px 0 22px; border-bottom: 1px solid var(--border);
     }
-    .hero h1 { font-size: clamp(1.75rem, 4vw, 2.6rem); line-height: 1.15; max-width: 740px; }
-    .hero p { color: var(--muted); margin: 10px 0 18px; max-width: 620px; }
+    .hero h1 { font-size: clamp(1.65rem, 3.8vw, 2.4rem); line-height: 1.15; }
+    .hero p { color: var(--muted); margin: 8px 0 16px; max-width: 640px; }
 
     .search-box {
-      display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 10px;
+      display: grid; grid-template-columns: 1.8fr 1fr 0.7fr 0.7fr auto; gap: 10px;
       background: var(--card); padding: 12px; border-radius: var(--radius);
-      border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+      border: 1px solid var(--border); box-shadow: 0 10px 26px rgba(0,0,0,0.05);
     }
     .search-box input, .search-box select {
-      width: 100%; padding: 11px 13px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 0.95rem; background: #fff;
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 11px; font-size: 0.93rem; background: var(--card); color: var(--text);
     }
-    .trust-row {
-      display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px;
-      font-size: 0.87rem; color: var(--muted);
+
+    .quick-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .chip {
-      border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 7px 13px; border-radius: 999px; font-size: 0.84rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .chip.active, .chip:hover {
       border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 700;
     }
 
     /* Sections */
-    section { padding: 30px 0; }
+    section { padding: 24px 0; }
     .sec-head {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
     }
-    .sec-head h2 { font-size: 1.3rem; }
-    .sec-sub { color: var(--muted); font-size: 0.9rem; }
+    .sec-head h2 { font-size: 1.25rem; }
+    .sec-sub { color: var(--muted); font-size: 0.88rem; }
 
     .cats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px;
     }
     .cat-card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px 12px; text-align: center; cursor: pointer; transition: 0.18s ease;
+      padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.15s ease;
     }
     .cat-card:hover, .cat-card.active {
-      border-color: var(--green); transform: translateY(-2px); background: #fcfffd;
+      border-color: var(--green); transform: translateY(-2px); background: var(--green-soft);
     }
-    .cat-icon { font-size: 1.7rem; margin-bottom: 6px; }
-    .cat-title { font-weight: 800; font-size: 0.98rem; }
-    .cat-sub { font-size: 0.8rem; color: var(--muted); }
+    .cat-icon { font-size: 1.55rem; }
+    .cat-title { font-weight: 800; font-size: 0.95rem; margin-top: 4px; }
+    .cat-count { font-size: 0.78rem; color: var(--green); font-weight: 700; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .toolbar select {
-      padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 11px;
+      background: var(--card); color: var(--text);
     }
 
+    /* Ads Grid */
     .ads-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px;
     }
     .ad-card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+    .ad-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0,0,0,0.06); }
     .ad-thumb {
-      height: 138px; background: var(--green-soft);
-      display: flex; align-items: center; justify-content: center; font-size: 2.5rem; position: relative;
+      height: 180px; background: var(--green-soft);
+      display: flex; align-items: center; justify-content: center; font-size: 2.8rem; position: relative;
+    }
+    .ad-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-badge {
+      position: absolute; bottom: 10px; right: 10px;
+      background: rgba(17,24,39,0.78); color: #fff; font-size: 0.74rem;
+      padding: 3px 8px; border-radius: 999px; font-weight: 700;
+    }
+    .badge-cond {
+      position: absolute; bottom: 10px; left: 10px;
+      background: rgba(17,24,39,0.78); color: #fff; font-size: 0.74rem;
+      padding: 3px 9px; border-radius: 999px; font-weight: 700;
     }
     .fav-btn {
       position: absolute; top: 10px; right: 10px;
       width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
-      background: #fff; cursor: pointer; font-size: 1rem;
+      background: var(--card); color: var(--text); cursor: pointer; font-size: 1rem;
     }
-    .fav-btn.active { color: #dc2626; border-color: #fecaca; }
+    .fav-btn.active { color: var(--danger); border-color: #fecaca; }
     .ad-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .ad-price { font-size: 1.15rem; font-weight: 900; color: var(--green); }
+    .ad-price { font-size: 1.2rem; font-weight: 900; color: var(--green); }
     .ad-title { font-weight: 800; font-size: 1rem; }
-    .ad-desc { font-size: 0.88rem; color: var(--muted); }
-    .ad-meta { font-size: 0.82rem; color: var(--muted); margin-top: auto; padding-top: 6px; }
+    .ad-desc {
+      font-size: 0.87rem; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .ad-meta { font-size: 0.81rem; color: var(--muted); margin-top: auto; padding-top: 6px; }
     .ad-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .ad-actions .btn { flex: 1; padding: 8px 10px; font-size: 0.85rem; }
+    .ad-actions .btn { flex: 1; padding: 8px 10px; font-size: 0.83rem; }
+
+    /* Carousel inside Detail Modal */
+    .carousel { position: relative; border-radius: 12px; overflow: hidden; background: var(--green-soft); }
+    .carousel img { width: 100%; height: 240px; object-fit: cover; display: block; }
+    .car-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 36px; height: 36px; border-radius: 50%; border: 0;
+      background: rgba(17,24,39,0.72); color: #fff; cursor: pointer; font-size: 1.1rem;
+    }
+    .car-prev { left: 10px; }
+    .car-next { right: 10px; }
+    .car-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .car-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); border: 0; cursor: pointer; }
+    .car-dot.active { background: var(--green); width: 18px; border-radius: 999px; }
+
+    /* Modals */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: var(--radius); width: 100%; max-width: 520px;
+      padding: 20px; display: grid; gap: 11px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal input, .modal select, .modal textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 11px; font-family: inherit; font-size: 0.94rem;
+      background: var(--card); color: var(--text);
+    }
+    .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .gallery img { width: 100%; height: 74px; object-fit: cover; border-radius: 8px; }
 
     .info-box {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 18px; display: grid; gap: 8px;
     }
 
-    /* Modals */
-    .backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
-    }
-    .backdrop.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: var(--radius); width: 100%; max-width: 460px;
-      padding: 20px; display: grid; gap: 11px; max-height: 90vh; overflow-y: auto;
-    }
-    .modal input, .modal select, .modal textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 10px; font-family: inherit; font-size: 0.94rem;
-    }
-
     footer {
-      border-top: 1px solid var(--border); background: #fff;
-      padding: 22px 0; margin-top: 24px; color: var(--muted); font-size: 0.9rem;
+      border-top: 1px solid var(--border); background: var(--card);
+      padding: 20px 0; margin-top: 24px; color: var(--muted); font-size: 0.9rem;
     }
     .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
 
-    @media (max-width: 740px) {
+    @media (max-width: 860px) {
+      .search-box { grid-template-columns: 1fr 1fr; }
+      .search-box input { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
       .search-box { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
     }
   </style>
 </head>
@@ -183,49 +238,44 @@
   <header>
     <div class="container nav">
       <a class="brand" href="#"><span>TusAnuncios</span><span class="dot"></span></a>
-      <nav class="nav-links">
-        <a href="#categorias">Categorías</a>
-        <a href="#anuncios">Anuncios</a>
-        <a href="#seguridad">Seguridad</a>
-      </nav>
       <div class="nav-actions">
+        <button class="btn btn-outline" id="themeBtn" type="button" title="Tema">🌙</button>
         <button class="btn btn-outline" id="shareSiteBtn" type="button">Compartir</button>
-        <button class="btn btn-primary" id="openPublishBtn" type="button">+ Publicar anuncio</button>
+        <button class="btn btn-primary" id="openPublishBtn" type="button">+ Publicar</button>
       </div>
     </div>
   </header>
 
   <section class="hero">
     <div class="container">
-      <h1>Compra, vende y encuentra lo que necesitas en España.</h1>
-      <p>Anuncios locales de segunda mano, vehículos, vivienda, empleo y servicios con contacto directo.</p>
+      <h1>Compra, vende y encuentra cerca de ti en España.</h1>
+      <p>Anuncios rápidos con fotos, filtros en un toque y contacto directo por WhatsApp.</p>
 
       <form class="search-box" id="searchForm">
-        <input id="qInput" type="search" placeholder="¿Qué estás buscando? (ej. furgoneta, piso, empleo)" />
+        <input id="qInput" type="search" placeholder="¿Qué buscas? (ej. furgoneta, piso, empleo, móvil)" />
         <select id="citySelect">
           <option value="">Toda España</option>
           <option value="Murcia">Murcia</option>
+          <option value="Fortuna (Murcia)">Fortuna (Murcia)</option>
           <option value="Madrid">Madrid</option>
           <option value="Barcelona">Barcelona</option>
           <option value="Valencia">Valencia</option>
           <option value="Sevilla">Sevilla</option>
         </select>
+        <input id="minPrice" type="number" min="0" placeholder="Mín €" />
+        <input id="maxPrice" type="number" min="0" placeholder="Máx €" />
         <button class="btn btn-primary" type="submit">Buscar</button>
       </form>
 
-      <div class="trust-row">
-        <span>✓ Gratis para empezar</span>
-        <span>✓ Sin registro obligatorio</span>
-        <span>✓ Contacto directo por WhatsApp</span>
-      </div>
-
-      <div class="chips" id="cityChips">
-        <button type="button" class="chip active" data-city="">Todas</button>
+      <div class="quick-bar" id="quickFilters">
+        <button type="button" class="chip active" data-city="">Todas las ciudades</button>
         <button type="button" class="chip" data-city="Murcia">Murcia</button>
+        <button type="button" class="chip" data-city="Fortuna (Murcia)">Fortuna</button>
         <button type="button" class="chip" data-city="Madrid">Madrid</button>
         <button type="button" class="chip" data-city="Barcelona">Barcelona</button>
         <button type="button" class="chip" data-city="Valencia">Valencia</button>
-        <button type="button" class="chip" data-city="Sevilla">Sevilla</button>
+        <button type="button" class="chip" id="onlyPhotosBtn">📷 Con fotos</button>
+        <button type="button" class="chip" id="onlyNegBtn">💬 Negociable</button>
       </div>
     </div>
   </section>
@@ -233,8 +283,8 @@
   <section id="categorias">
     <div class="container">
       <div class="sec-head">
-        <h2>Explora por categorías</h2>
-        <span class="sec-sub">Filtra con un toque</span>
+        <h2>Categorías</h2>
+        <span class="sec-sub">Filtra al instante</span>
       </div>
       <div class="cats-grid" id="catsGrid"></div>
     </div>
@@ -244,7 +294,7 @@
     <div class="container">
       <div class="sec-head">
         <div>
-          <h2>Anuncios disponibles</h2>
+          <h2>Anuncios</h2>
           <span class="sec-sub" id="adsCount">Cargando...</span>
         </div>
         <div class="toolbar">
@@ -254,6 +304,7 @@
             <option value="low">Precio: menor a mayor</option>
             <option value="high">Precio: mayor a menor</option>
           </select>
+          <button class="btn btn-outline" id="resetDemoBtn" type="button">Restaurar</button>
         </div>
       </div>
       <div class="ads-grid" id="adsGrid"></div>
@@ -263,8 +314,8 @@
   <section id="seguridad">
     <div class="container">
       <div class="info-box">
-        <h3>Consejos de seguridad</h3>
-        <p class="sec-sub">Queda en lugares públicos, revisa el producto o contrato antes de pagar y desconfía de adelantos por enlaces externos.</p>
+        <h3>Consejos rápidos de seguridad</h3>
+        <p class="sec-sub">Queda en zonas visibles, revisa el artículo o contrato antes de pagar y no envíes señales por enlaces externos.</p>
       </div>
     </div>
   </section>
@@ -272,7 +323,7 @@
   <footer>
     <div class="container footer-row">
       <div><strong>TusAnuncios</strong> — Clasificados en España</div>
-      <div id="toastMsg" class="sec-sub">Guardado local activo</div>
+      <div id="toastMsg" class="sec-sub">Listo</div>
     </div>
   </footer>
 
@@ -280,11 +331,17 @@
   <div class="backdrop" id="publishModal">
     <form class="modal" id="publishForm">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3>Publicar anuncio</h3>
+        <h3>Publicar en TusAnuncios</h3>
         <button type="button" class="btn btn-soft" data-close="publishModal">✕</button>
       </div>
       <input required name="title" placeholder="Título (ej. Furgoneta 2018 revisada)" />
       <input required name="price" type="number" min="0" placeholder="Precio (€)" />
+      <select name="condition">
+        <option value="Negociable">Negociable</option>
+        <option value="Buen estado">Buen estado</option>
+        <option value="Como nuevo">Como nuevo</option>
+        <option value="Oferta / Empleo">Oferta / Empleo</option>
+      </select>
       <select name="category">
         <option value="Vehículos">Vehículos</option>
         <option value="Vivienda">Vivienda</option>
@@ -295,22 +352,99 @@
       </select>
       <select name="city">
         <option value="Murcia">Murcia</option>
+        <option value="Fortuna (Murcia)">Fortuna (Murcia)</option>
         <option value="Madrid">Madrid</option>
         <option value="Barcelona">Barcelona</option>
         <option value="Valencia">Valencia</option>
         <option value="Sevilla">Sevilla</option>
       </select>
       <input required name="phone" type="tel" placeholder="WhatsApp (ej. 34600111222)" />
-      <textarea rows="3" name="desc" placeholder="Descripción breve..."></textarea>
-      <button class="btn btn-primary" type="submit">Publicar ahora</button>
+      <label class="sec-sub">Fotos (hasta 4, se comprimen automáticamente)</label>
+      <input id="photoInput" type="file" accept="image/*" multiple />
+      <div class="gallery" id="photoPreview"></div>
+      <textarea rows="3" name="desc" placeholder="Detalles, km, zona o condiciones..."></textarea>
+      <button class="btn btn-primary" type="submit">Publicar anuncio</button>
     </form>
   </div>
 
-  <!-- Modal Detalle -->
+  <!-- Modal Detalle con Carrusel -->
   <div class="backdrop" id="detailModal">
     <div class="modal" id="detailContent"></div>
   </div>
 
   <script>
     const CATEGORIES = [
-      { name: "Vehículos",
+      { name: "Vehículos", icon: "🚐" },
+      { name: "Vivienda", icon: "🏠" },
+      { name: "Empleo", icon: "💼" },
+      { name: "Electrónica", icon: "💻" },
+      { name: "Hogar", icon: "🛋️" },
+      { name: "Servicios", icon: "🛠️" }
+    ];
+
+    const SEED_ADS = [
+      { id: 101, title: "Furgoneta diésel 2018 ITV al día", price: 15900, condition: "Negociable", category: "Vehículos", city: "Murcia", phone: "34600111222", desc: "Mantenimiento al día, aire acondicionado y lista para trabajar.", photos: [], isMine: false, createdAt: 1700000006 },
+      { id: 102, title: "Piso luminoso 3 hab. con ascensor", price: 920, condition: "Como nuevo", category: "Vivienda", city: "Valencia", phone: "34600111223", desc: "Amueblado, cocina equipada y cerca del transporte.", photos: [], isMine: false, createdAt: 1700000005 },
+      { id: 103, title: "Camarero/a — jornada completa", price: 1650, condition: "Oferta / Empleo", category: "Empleo", city: "Madrid", phone: "34600111224", desc: "Contrato indefinido, 2 días libres seguidos.", photos: [], isMine: false, createdAt: 1700000004 },
+      { id: 104, title: "Portátil 16\" i7 32GB RAM 1TB SSD", price: 640, condition: "Buen estado", category: "Electrónica", city: "Barcelona", phone: "34600111225", desc: "Ideal para edición, estudio o trabajo remoto.", photos: [], isMine: false, createdAt: 1700000003 },
+      { id: 105, title: "Sofá chaise longue antimanchas", price: 290, condition: "Negociable", category: "Hogar", city: "Sevilla", phone: "34600111226", desc: "Muy cuidado, recogida en planta baja.", photos: [], isMine: false, createdAt: 1700000002 },
+      { id: 106, title: "Mudanzas y portes locales", price: 65, condition: "Negociable", category: "Servicios", city: "Fortuna (Murcia)", phone: "34600111227", desc: "Presupuesto rápido y protección de muebles.", photos: [], isMine: false, createdAt: 1700000001 }
+    ];
+
+    const STORAGE_ADS = "tusanuncios_ads_v3";
+    const STORAGE_FAVS = "tusanuncios_favs_v3";
+    const STORAGE_THEME = "tusanuncios_theme_v1";
+
+    let ads = loadAds();
+    let favs = loadFavs();
+    let reported = [];
+    let draftPhotos = [];
+    let activeDetailId = null;
+    let activeSlide = 0;
+
+    let state = {
+      q: "", city: "", minPrice: "", maxPrice: "",
+      category: "", onlyFavs: false, onlyPhotos: false, onlyNeg: false,
+      sort: "new"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadAds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ADS);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(SEED_ADS);
+      } catch { return structuredClone(SEED_ADS); }
+    }
+    function loadFavs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FAVS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function saveAds() {
+      try { localStorage.setItem(STORAGE_ADS, JSON.stringify(ads)); }
+      catch { toast("Memoria llena: usa menos fotos"); }
+    }
+    function saveFavs() { localStorage.setItem(STORAGE_FAVS, JSON.stringify(favs)); }
+    function toast(msg) { $("toastMsg").textContent = msg; }
+
+    function escapeHtml(str = "") {
+      return String(str).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+    function formatPrice(price, category) {
+      const n = Number(price) || 0;
+      return `${n.toLocaleString("es-ES")} €${category === "Vivienda" ? "/mes" : ""}`; } function getIcon(cat) { return CATEGORIES.find((c) => c.name === cat)?.icon \vert{}\vert{} "📌"; } function adUrl(id) { return `${location.origin}${location.pathname}#ad-${id}`; }
+    function waLink(ad) {
+      const phone = String(ad.phone || "").replace(/\D/g, "");
+      const text = encodeURIComponent(`Hola, me interesa "${ad.title}" en TusAnuncios: ${adUrl(ad.id)}`);
+      return `https://wa.me/${phone}?text=${text}`;
+    }
+
+    function renderCategories() {
+      $("catsGrid").innerHTML = CATEGORIES.map((c) => {
+        const count = ads.filter((a) => a.category === c.name && !reported.includes(a.id)).length;
+        return `
+          <button type="button" class="cat-card ${state.category ===
