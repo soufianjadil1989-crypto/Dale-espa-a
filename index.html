@@ -17,10 +17,12 @@ header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdro
 .topbar{max-width:1180px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--green-dark);white-space:nowrap}.brand span{color:var(--gold)}
 .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.publish,.primary,.ghost,.wa-btn,.call-btn,.chat-btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s,background .15s}
-.publish:active,.primary:active,.ghost:active,.wa-btn:active,.call-btn:active,.chat-btn:active{transform:scale(.98)}
+.publish,.primary,.ghost,.wa-btn,.call-btn,.chat-btn,.install-btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s,background .15s}
+.publish:active,.primary:active,.ghost:active,.wa-btn:active,.call-btn:active,.chat-btn:active,.install-btn:active{transform:scale(.98)}
 .publish,.primary{background:var(--green);color:#fff;box-shadow:0 5px 14px #087f7025}
 .publish:hover,.primary:hover{background:var(--green-dark)}
+.install-btn{background:var(--mint);color:var(--green-dark);border:1px solid #bfe3d5}
+.install-btn:hover{background:#d7efe5}
 .wa-btn{background:var(--wa);color:#fff}
 .call-btn{background:#123d35;color:#fff}
 .chat-btn{background:var(--purple);color:#fff}
@@ -125,7 +127,7 @@ textarea{min-height:105px;resize:vertical}
   #detailModal .modalbox{min-height:auto;max-height:92vh;border-radius:24px}
 }
 @media(max-width:620px){
-  .topbar{padding:12px 14px}.brand{font-size:21px}.publish,.ghost{padding:10px 11px;font-size:12px}
+  .topbar{padding:12px 14px}.brand{font-size:21px}.publish,.ghost,.install-btn{padding:10px 11px;font-size:12px}
   .search-wrap{padding:0 14px 12px}.searchbar{gap:7px}.searchbar .primary{padding:10px 12px;width:100%}
   main{padding:15px 14px 35px}.hero{padding:27px 20px;border-radius:19px}.hero:after{right:1%;font-size:70px;opacity:.35}
   .hero-content{max-width:100%}.hero p{font-size:14px}.trust{gap:10px;font-size:11px}
@@ -143,6 +145,7 @@ textarea{min-height:105px;resize:vertical}
   <div class="topbar">
     <div class="brand">Tus<span>Anuncios</span></div>
     <div class="nav-actions">
+      <button class="install-btn" id="installAppBtn" type="button" onclick="installPWA()">📲 Instalar app</button>
       <button class="ghost" id="inboxNavBtn" type="button" onclick="openInbox()">💬 Mis chats</button>
       <button class="publish" type="button" onclick="openForm()">＋ Publicar anuncio</button>
     </div>
@@ -310,12 +313,55 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 let db = null, allAds = [], selectedCategory = "Todos", selectedFiles = [];
 let viewerMedia = [], viewerIndex = 0;
 let activeChatAd = null, chatChannel = null, unreadCount = 0;
-let alertAudioCtx = null;
+let alertAudioCtx = null, deferredInstallPrompt = null;
 const baseTitle = document.title;
 const renderedMsgIds = new Set();
 
 const $ = id => document.getElementById(id);
 const statusBox = $("status"), modalStatus = $("modalStatus");
+
+function isStandaloneMode() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function updateInstallButtonVisibility() {
+  const btn = $("installAppBtn");
+  if (!btn) return;
+  btn.style.display = isStandaloneMode() ? "none" : "inline-flex";
+}
+
+async function installPWA() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+    deferredInstallPrompt = null;
+    if (outcome === "accepted") updateInstallButtonVisibility();
+    return;
+  }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIOS) {
+    alert('En Safari: pulsa el botón Compartir (↑) y elige "Añadir a pantalla de inicio".');
+  } else {
+    alert('Si no aparece el cuadro automático, abre el menú del navegador (⋮) y elige "Instalar aplicación" o "Añadir a pantalla de inicio".');
+  }
+}
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallButtonVisibility();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  updateInstallButtonVisibility();
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 
 function syncBodyScroll() {
   const anyOpen = ["modal", "detailModal", "chatModal", "inboxModal"].some(id => $(id).classList.contains("open"));
@@ -994,6 +1040,7 @@ function changeViewer(step) { if (!viewerMedia.length) return; viewerIndex = (vi
 function closeViewer() { $("viewer").classList.remove("open"); const v = $("viewerMedia").querySelector("video"); if (v) v.pause(); }
 $("viewer").addEventListener("click", e => { if (e.target === $("viewer")) closeViewer(); });
 
+updateInstallButtonVisibility();
 initSupabase();
 if (db) {
   loadAds();
