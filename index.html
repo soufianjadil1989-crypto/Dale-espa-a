@@ -10,14 +10,15 @@
 <title>TusAnuncios España</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#087f70;--green-dark:#07594f;--mint:#e7f6f0;--ink:#172b27;--muted:#71817c;--bg:#f5f8f6;--line:#e4ece8;--gold:#f2b544;--danger:#b42318;--wa:#25D366;--purple:#6b46c1;--purple-soft:#efe9ff;--shadow:0 12px 35px rgba(16,54,43,.08)}
+:root{--green:#087f70;--green-dark:#07594f;--mint:#e7f6f0;--ink:#172b27;--muted:#687a74;--bg:#f5f8f6;--line:#e4ece8;--gold:#f2b544;--danger:#b42318;--wa:#25D366;--purple:#6b46c1;--purple-soft:#efe9ff;--shadow:0 12px 35px rgba(16,54,43,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .topbar{max-width:1180px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--green-dark);white-space:nowrap}.brand span{color:var(--gold)}
 .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.publish,.primary,.ghost,.wa-btn,.call-btn,.chat-btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.publish,.primary,.ghost,.wa-btn,.call-btn,.chat-btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s,background .15s}
+.publish:active,.primary:active,.ghost:active,.wa-btn:active,.call-btn:active,.chat-btn:active{transform:scale(.98)}
 .publish,.primary{background:var(--green);color:#fff;box-shadow:0 5px 14px #087f7025}
 .publish:hover,.primary:hover{background:var(--green-dark)}
 .wa-btn{background:var(--wa);color:#fff}
@@ -61,7 +62,7 @@ main{max-width:1180px;margin:auto;padding:22px 20px 50px}
 .card-actions{margin-top:auto;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .card-actions .wa-btn,.card-actions .call-btn,.card-actions .chat-btn{padding:9px 8px;font-size:12px}
 .card-actions .chat-btn{grid-column:1 / -1}
-.contact-box{margin-top:12px;padding:12px 14px;border-radius:14px;background:#f4faf7;border:1px solid #d5e7df;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.contact-box{margin-top:14px;padding:14px 16px;border-radius:16px;background:#f4faf7;border:1px solid #d5e7df;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .contact-box strong{font-size:15px;color:#123d35}
 .chat-box{display:flex;flex-direction:column;height:420px}
 .chat-messages{flex:1;overflow-y:auto;background:#f5f8f6;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
@@ -87,17 +88,67 @@ textarea{min-height:105px;resize:vertical}
 .preview-item img,.preview-item video{width:100%;height:100%;object-fit:cover}
 .remove-photo{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:24px;height:24px;background:var(--danger);color:#fff;font-weight:900;padding:0}
 .hint{font-size:12px;color:var(--muted);margin:7px 0 0}.submit{width:100%;margin-top:8px}.submit:disabled{opacity:.6;cursor:wait}
-.detail-media{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px}
-.detail-media img,.detail-media video{height:220px;border-radius:12px;object-fit:cover;flex:0 0 auto;cursor:pointer}
-.detail-price{font-size:26px;font-weight:900;color:var(--green);margin-bottom:6px}
-.detail-desc{white-space:pre-line;line-height:1.6;color:#2c423c;margin:14px 0}
-.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* DETALLE GRANDE Y CÓMODO */
+#detailModal{padding:0}
+#detailModal.open{display:flex;align-items:stretch;justify-content:center}
+#detailModal .modalbox{
+  width:100%;max-width:980px;min-height:100dvh;margin:0;border-radius:0;
+  padding:0;display:flex;flex-direction:column;overflow:hidden;
+}
+#detailModal .modalhead{
+  position:sticky;top:0;z-index:5;background:#fff;margin:0;
+  padding:16px 22px;border-bottom:1px solid var(--line);
+}
+#detailBody{
+  flex:1;overflow-y:auto;padding:20px 22px 104px;
+}
+.detail-hero-media{
+  position:relative;border-radius:18px;overflow:hidden;background:#102520;
+  aspect-ratio:16/10;max-height:460px;width:100%;display:grid;place-items:center;
+}
+.detail-hero-media img,.detail-hero-media video{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.detail-thumbs{
+  display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px;
+}
+.detail-thumb{
+  width:86px;height:66px;border-radius:11px;overflow:hidden;flex:0 0 auto;
+  border:2px solid transparent;cursor:pointer;opacity:.75;background:#edf4f0;
+}
+.detail-thumb.active{border-color:var(--green);opacity:1}
+.detail-thumb img,.detail-thumb video{width:100%;height:100%;object-fit:cover}
+.detail-top{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:16px;padding:16px 18px;border-radius:18px;background:#f4faf7;border:1px solid #d5e7df;
+}
+.detail-price{font-size:30px;font-weight:900;color:var(--green);letter-spacing:-.6px}
+.detail-specs{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px;
+}
+.spec-card{background:#fafcfb;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.spec-card span{display:block;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.spec-card strong{display:block;margin-top:5px;font-size:14px;color:var(--ink)}
+.detail-desc-box{
+  margin-top:14px;padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line);
+}
+.detail-desc{white-space:pre-line;line-height:1.7;color:#253a34;margin:8px 0 0;font-size:15px}
+.detail-sticky-bar{
+  position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 22px;
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+}
+.detail-sticky-bar .chat-btn,.detail-sticky-bar .wa-btn,.detail-sticky-bar .call-btn{flex:1;min-width:140px;padding:13px 14px}
+
 .viewer{display:none;position:fixed;inset:0;z-index:50;background:#071c18ed;align-items:center;justify-content:center;padding:20px}.viewer.open{display:flex}
 .viewer img,.viewer video{max-width:95vw;max-height:85vh;object-fit:contain;border-radius:12px}
 .viewer-close{position:absolute;top:15px;right:18px;border:0;background:#fff;border-radius:50%;width:42px;height:42px;font-size:25px}
 .viewer-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:44px;height:44px;background:#fff;font-size:24px}
 .viewer-prev{left:15px}.viewer-next{right:15px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:768px){
+  #detailModal{padding:20px}
+  #detailModal .modalbox{min-height:auto;max-height:92vh;border-radius:24px}
+}
 @media(max-width:620px){
   .topbar{padding:12px 14px}.brand{font-size:21px}.publish,.ghost{padding:10px 11px;font-size:12px}
   .search-wrap{padding:0 14px 12px}.searchbar{gap:7px}.searchbar .primary{padding:10px 12px;width:100%}
@@ -107,6 +158,7 @@ textarea{min-height:105px;resize:vertical}
   .price{font-size:18px}.name{font-size:14px;min-height:37px}.description{font-size:12px}
   .section-head{align-items:flex-start;flex-direction:column}.tools,.tools select{width:100%}
   .modalbox{padding:17px;margin:8px auto}#preview{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #detailBody{padding:14px 16px 96px}.detail-price{font-size:24px}
 }
 </style>
 </head>
@@ -232,6 +284,7 @@ textarea{min-height:105px;resize:vertical}
       <button class="close" type="button" onclick="closeDetail()" aria-label="Cerrar">×</button>
     </div>
     <div id="detailBody"></div>
+    <div id="detailStickyBar" class="detail-sticky-bar"></div>
   </div>
 </div>
 
@@ -272,10 +325,6 @@ textarea{min-height:105px;resize:vertical}
 </div>
 
 <script>
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
-}
-
 const SUPABASE_URL = "https://eutrcdacayemnowtbeon.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
 const STORAGE_BUCKET = "ad-images";
@@ -306,7 +355,15 @@ function setModalStatus(message, isError = false) {
 }
 function openForm() { setModalStatus(""); $("modal").classList.add("open"); syncBodyScroll(); }
 function closeForm() { $("modal").classList.remove("open"); syncBodyScroll(); }
-function closeDetail() { $("detailModal").classList.remove("open"); syncBodyScroll(); }
+function closeDetail() {
+  $("detailModal").classList.remove("open");
+  syncBodyScroll();
+  const url = new URL(location.href);
+  if (url.searchParams.has("ad")) {
+    url.searchParams.delete("ad");
+    history.replaceState({}, "", url.toString());
+  }
+}
 function closeInbox() { $("inboxModal").classList.remove("open"); syncBodyScroll(); }
 
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) closeForm(); });
@@ -354,6 +411,11 @@ function whatsappUrl(ad) {
   if (!waNum) return "";
   return "https://wa.me/" + waNum + "?text=" + encodeURIComponent("Hola, me interesa tu anuncio: " + safeText(ad.title));
 }
+function adShareUrl(ad) {
+  const url = new URL(location.href);
+  if (ad?.id != null) url.searchParams.set("ad", String(ad.id));
+  return url.toString();
+}
 function isVideoUrl(url) { return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url); }
 function getAdMedia(ad) {
   let list = [];
@@ -383,6 +445,12 @@ async function loadAds() {
   }
   allAds = data || []; renderAds();
   setStatus(allAds.length ? allAds.length + " anuncio(s) disponibles." : "");
+
+  const paramId = new URLSearchParams(location.search).get("ad");
+  if (paramId) {
+    const found = allAds.find(a => String(a.id) === String(paramId));
+    if (found) openDetail(found);
+  }
 }
 
 function renderAds() {
@@ -416,7 +484,7 @@ function renderAds() {
         const count = document.createElement("span"); count.className = "photo-count";
         count.textContent = "📷 " + media.length + " archivos"; photo.appendChild(count);
       }
-      photo.addEventListener("click", () => openViewer(media, 0));
+      photo.addEventListener("click", () => openDetail(ad));
     } else {
       const no = document.createElement("span"); no.className = "no-photo"; no.textContent = "🛍️"; photo.appendChild(no);
     }
@@ -465,25 +533,80 @@ function renderAds() {
 
 function openDetail(ad) {
   $("detailTitle").textContent = safeText(ad.title);
-  const body = $("detailBody"); body.replaceChildren();
+  const body = $("detailBody");
+  const sticky = $("detailStickyBar");
+  body.replaceChildren();
+  sticky.replaceChildren();
+
+  const url = new URL(location.href);
+  if (ad?.id != null) {
+    url.searchParams.set("ad", String(ad.id));
+    history.replaceState({}, "", url.toString());
+  }
+
   const media = getAdMedia(ad);
+  let currentIdx = 0;
+
   if (media.length) {
-    const strip = document.createElement("div"); strip.className = "detail-media";
-    media.forEach((m, i) => {
+    const heroBox = document.createElement("div"); heroBox.className = "detail-hero-media";
+    const thumbs = document.createElement("div"); thumbs.className = "detail-thumbs";
+
+    const renderHero = idx => {
+      currentIdx = idx;
+      heroBox.replaceChildren();
+      const m = media[idx];
       const el = m.type === "video" ? document.createElement("video") : document.createElement("img");
       el.src = m.url;
-      if (m.type === "video") { el.muted = true; el.playsInline = true; el.preload = "metadata"; }
-      else { el.alt = safeText(ad.title); }
-      el.addEventListener("click", () => openViewer(media, i));
-      strip.appendChild(el);
+      if (m.type === "video") { el.controls = true; el.playsInline = true; el.preload = "metadata"; }
+      else { el.alt = safeText(ad.title); el.onclick = () => openViewer(media, idx); }
+      heroBox.appendChild(el);
+      thumbs.querySelectorAll(".detail-thumb").forEach((t, i) => t.classList.toggle("active", i === idx));
+    };
+
+    media.forEach((m, i) => {
+      const t = document.createElement("div"); t.className = "detail-thumb" + (i === 0 ? " active" : "");
+      const img = m.type === "video" ? document.createElement("video") : document.createElement("img");
+      img.src = m.url;
+      if (m.type === "video") { img.muted = true; img.playsInline = true; img.preload = "metadata"; }
+      t.appendChild(img);
+      t.onclick = () => renderHero(i);
+      thumbs.appendChild(t);
     });
-    body.appendChild(strip);
+
+    renderHero(0);
+    body.append(heroBox);
+    if (media.length > 1) body.append(thumbs);
   }
+
+  const top = document.createElement("div"); top.className = "detail-top";
   const price = document.createElement("div"); price.className = "detail-price"; price.textContent = formatPrice(ad.price);
-  const meta = document.createElement("div"); meta.className = "meta";
-  meta.textContent = "📍 " + safeText(ad.city) + (ad.category ? " · " + safeText(ad.category) : "");
-  const desc = document.createElement("p"); desc.className = "detail-desc"; desc.textContent = safeText(ad.description);
-  body.append(price, meta, desc);
+  const badge = document.createElement("span"); badge.className = "tag"; badge.textContent = safeText(ad.category || "Sin categoría");
+  top.append(price, badge);
+  body.appendChild(top);
+
+  const dateText = ad.created_at && !isNaN(new Date(ad.created_at))
+    ? new Date(ad.created_at).toLocaleDateString("es-ES", { day: "2-digit", month: "long", year: "numeric" })
+    : "No disponible";
+
+  const specs = document.createElement("div"); specs.className = "detail-specs";
+  const addSpec = (label, val) => {
+    const card = document.createElement("div"); card.className = "spec-card";
+    const s = document.createElement("span"); s.textContent = label;
+    const st = document.createElement("strong"); st.textContent = val;
+    card.append(s, st); specs.appendChild(card);
+  };
+  addSpec("Ubicación", "📍 " + (safeText(ad.city) || "No especificada"));
+  addSpec("Categoría", safeText(ad.category) || "General");
+  addSpec("Referencia", "#" + safeText(ad.id ?? "—"));
+  addSpec("Publicado", dateText);
+  body.appendChild(specs);
+
+  const descBox = document.createElement("div"); descBox.className = "detail-desc-box";
+  const descTitle = document.createElement("div"); descTitle.className = "msg-meta"; descTitle.textContent = "Descripción completa";
+  const desc = document.createElement("p"); desc.className = "detail-desc";
+  desc.textContent = safeText(ad.description) || "Sin descripción adicional.";
+  descBox.append(descTitle, desc);
+  body.appendChild(descBox);
 
   const phoneText = rawPhone(ad);
   const phone = cleanPhone(phoneText);
@@ -493,36 +616,44 @@ function openDetail(ad) {
   const phoneLabel = document.createElement("strong");
   phoneLabel.textContent = phoneText ? "📱 Teléfono: " + phoneText : "📱 Sin teléfono registrado";
   contactBox.appendChild(phoneLabel);
+
+  const rightBtns = document.createElement("div");
+  rightBtns.style.display = "flex"; rightBtns.style.gap = "8px"; rightBtns.style.flexWrap = "wrap";
+
   if (phoneText) {
     const copyPhone = document.createElement("button"); copyPhone.type = "button"; copyPhone.className = "ghost"; copyPhone.textContent = "Copiar número";
     copyPhone.onclick = async () => {
-      try { await navigator.clipboard.writeText(phoneText); copyPhone.textContent = "¡Número copiado!"; }
-      catch { copyPhone.textContent = "No se pudo copiar"; }
+      try { await navigator.clipboard.writeText(phoneText); copyPhone.textContent = "¡Copiado!"; }
+      catch { copyPhone.textContent = "Error"; }
     };
-    contactBox.appendChild(copyPhone);
+    rightBtns.appendChild(copyPhone);
   }
+
+  const shareBtn = document.createElement("button"); shareBtn.type = "button"; shareBtn.className = "ghost"; shareBtn.textContent = "Compartir";
+  shareBtn.onclick = async () => {
+    const shareLink = adShareUrl(ad);
+    if (navigator.share) {
+      try { await navigator.share({ title: safeText(ad.title), url: shareLink }); return; } catch {}
+    }
+    try { await navigator.clipboard.writeText(shareLink); shareBtn.textContent = "¡Enlace copiado!"; }
+    catch { shareBtn.textContent = "Error"; }
+  };
+  rightBtns.appendChild(shareBtn);
+  contactBox.appendChild(rightBtns);
   body.appendChild(contactBox);
 
-  const actions = document.createElement("div"); actions.className = "detail-actions";
   const chatBtn = document.createElement("button"); chatBtn.type = "button"; chatBtn.className = "chat-btn";
   chatBtn.textContent = "✉️ Chat interno"; chatBtn.onclick = () => openChat(ad);
-  actions.appendChild(chatBtn);
+  sticky.appendChild(chatBtn);
 
   if (waLink) {
     const wa = document.createElement("a"); wa.className = "wa-btn"; wa.href = waLink; wa.target = "_blank"; wa.rel = "noopener noreferrer";
-    wa.textContent = "💬 WhatsApp"; actions.appendChild(wa);
+    wa.textContent = "💬 WhatsApp"; sticky.appendChild(wa);
   }
   if (phone) {
     const call = document.createElement("a"); call.className = "call-btn"; call.href = "tel:" + phone;
-    call.textContent = "📞 Llamar"; actions.appendChild(call);
+    call.textContent = "📞 Llamar"; sticky.appendChild(call);
   }
-  const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "ghost"; copyBtn.textContent = "Copiar enlace";
-  copyBtn.onclick = async () => {
-    try { await navigator.clipboard.writeText(location.href); copyBtn.textContent = "¡Copiado!"; }
-    catch { copyBtn.textContent = "No se pudo copiar"; }
-  };
-  actions.appendChild(copyBtn);
-  body.appendChild(actions);
 
   $("detailModal").classList.add("open"); syncBodyScroll();
 }
