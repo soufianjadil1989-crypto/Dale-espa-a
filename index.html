@@ -313,7 +313,6 @@ textarea{min-height:100px;resize:vertical}
 const SUPABASE_URL = "https://eutrcdacayemnowtbeon.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
 const STORAGE_BUCKET = "ad-images";
-const DOWNLOAD_URL = "./tusanuncios-app.html"; // بدّلو لرابط .apk في GitHub Releases إلا بغيتي APK
 const MAX_IMAGES = 15, MAX_VIDEOS = 3;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 
@@ -338,19 +337,23 @@ function updateInstallButtonUI() {
     btn.classList.remove("is-installed");
   }
 }
-function triggerDirectDownload(url = DOWNLOAD_URL) {
+function triggerDirectDownload() {
+  const htmlContent = "<!doctype html>\n" + document.documentElement.outerHTML;
+  const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+  const blobUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
-  a.download = url.split("/").pop() || "TusAnuncios.html";
+  a.href = blobUrl;
+  a.download = "TusAnuncios-Espana.html";
   document.body.appendChild(a);
   a.click();
   a.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
 }
 async function installPWA() {
   const btn = $("installAppBtn");
   if (isStandaloneMode()) {
     updateInstallButtonUI();
-    setStatus("التطبيق مثبت ويعمل في وضع مستقل.");
+    setStatus("التطبيق مثبت بالفعل.");
     return;
   }
   if (deferredInstallPrompt) {
@@ -370,8 +373,8 @@ async function installPWA() {
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   setStatus(
     isIOS
-      ? 'بدأ التحميل؛ وللتثبيت على الشاشة: Safari ← مشاركة (↑) ← "إضافة إلى الشاشة الرئيسية".'
-      : 'بدأ تحميل الملف؛ ويمكنك أيضاً التثبيت من قائمة المتصفح (⋮) ← "تثبيت التطبيق".'
+      ? 'تم تنزيل نسخة؛ وللتثبيت على الشاشة: Safari ← مشاركة (↑) ← "إضافة إلى الشاشة الرئيسية".'
+      : 'تم تنزيل نسخة؛ ويمكنك أيضاً التثبيت من قائمة المتصفح (⋮) ← "تثبيت التطبيق".'
   );
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; updateInstallButtonUI(); });
