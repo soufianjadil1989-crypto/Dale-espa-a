@@ -1,132 +1,171 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#126b5b">
-<title>TusAnuncios — Compra y vende en España</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TusAnuncios España</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--g:#126b5b;--gd:#0d5146;--mint:#e7f5ef;--bg:#f5f7f6;--ink:#172522;--muted:#71807b;--line:#e4ebe7;--white:#fff;--gold:#ffbf47}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Arial,sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
-a{color:inherit;text-decoration:none}
-.header{background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
-.wrap{max-width:1180px;margin:auto;padding:0 18px}
-.nav{height:68px;display:flex;align-items:center;gap:22px}
-.brand{font-size:25px;font-weight:900;color:var(--g);white-space:nowrap;letter-spacing:-1px}.brand b{color:#f0a83b}
-.searchbar{display:flex;flex:1;max-width:620px;background:#f2f5f3;border:1px solid var(--line);border-radius:13px;overflow:hidden}
-.searchbar input{border:0;background:transparent;padding:12px 14px;min-width:0;flex:1;outline:none}
-.searchbar button{background:transparent;color:var(--g);padding:0 15px;font-size:19px}
-.btn{background:var(--g);color:#fff;border-radius:12px;padding:12px 16px;font-weight:750}
-.btn:hover{background:var(--gd)}.btn.light{background:var(--mint);color:var(--g)}.btn.outline{background:#fff;color:var(--g);border:1px solid #cfe2d9}
-.nav-actions{margin-left:auto;display:flex;align-items:center;gap:9px}
-.iconbtn{background:transparent;color:#41534d;padding:9px;border-radius:10px;font-size:20px}
-.hero{margin:22px auto 16px;border-radius:22px;padding:32px;background:linear-gradient(115deg,#dff4e9,#f2f8f4);display:flex;align-items:center;justify-content:space-between;gap:20px}
-.hero h1{font-size:clamp(25px,4vw,39px);line-height:1.12;margin:0 0 10px;color:#143e35;letter-spacing:-1px}.hero p{margin:0 0 18px;color:#526c63;max-width:560px}
-.hero-art{font-size:76px;filter:drop-shadow(0 8px 10px #0d514622)}
-.quick{display:flex;gap:9px;overflow:auto;padding:5px 0 14px}
-.chip{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:30px;padding:10px 15px;color:#41534d;font-weight:650}
-.chip.active{background:var(--g);color:white;border-color:var(--g)}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
-.toolbar h2{margin:0;font-size:22px}.toolbar select,.filters select{max-width:190px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #dce5e0;border-radius:10px;background:#fff;color:var(--ink);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px #126b5b14}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;padding-bottom:35px}
-.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:.18s;min-width:0}
-.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px #17252212}
-.cover{height:190px;background:#edf2ef;position:relative;cursor:pointer}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cover .noimg{height:100%;display:grid;place-items:center;font-size:48px;color:#9bb2a8}
-.fav{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:#fff;color:#5a6863;font-size:19px;box-shadow:0 2px 8px #0002}
-.fav.on{color:#e44d66}.cardbody{padding:12px}.price{font-size:21px;font-weight:850;color:#163d34}
-.adtitle{font-weight:650;margin:5px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sub{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
-.pill{display:inline-block;font-size:11px;padding:4px 8px;border-radius:30px;background:var(--mint);color:var(--g);margin-top:9px}
-.empty{grid-column:1/-1;text-align:center;padding:55px 15px;background:#fff;border:1px dashed #cbd9d1;border-radius:16px;color:var(--muted)}
-.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
-.overlay{display:none;position:fixed;inset:0;background:#10201dcc;z-index:50;overflow:auto;padding:18px}
-.dialog{max-width:650px;margin:22px auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 15px 50px #0003}
-.dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.dhead h2{margin:0;font-size:21px}
-.close{background:#edf2ef;border-radius:50%;width:36px;height:36px;font-size:21px;color:#42534d}
-.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:750;margin:0 0 6px}
-textarea{min-height:100px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.drop{display:block;border:2px dashed #b6d5c7;background:#f4faf7;padding:18px;border-radius:12px;text-align:center;color:var(--g);font-weight:700}
-#preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.previewitem{position:relative}.previewitem img{width:76px;height:76px;object-fit:cover;border-radius:9px}
-.previewitem button{position:absolute;right:-5px;top:-6px;background:#263a34;color:#fff;border-radius:50%;width:22px;height:22px}
-.detailphotos{display:flex;gap:8px;overflow:auto;margin:12px 0}.detailphotos img{height:220px;max-width:85%;object-fit:contain;background:#f1f3f2;border-radius:10px}
-.detailprice{font-size:27px;font-weight:900;color:var(--g)}
-.detaildesc{white-space:pre-wrap;color:#43534d}
-.notice{background:#fff8e8;border:1px solid #f1dfb8;padding:12px;border-radius:10px;color:#6b5423;font-size:13px;margin:12px 0}
-footer{padding:28px 18px;text-align:center;color:var(--muted);border-top:1px solid var(--line);font-size:13px}
-.mobilebar{display:none}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cover{height:165px}}
-@media(max-width:650px){.wrap{padding:0 12px}.nav{height:auto;min-height:62px;flex-wrap:wrap;gap:10px;padding-top:9px;padding-bottom:9px}.brand{font-size:22px}.searchbar{order:3;flex-basis:100%;max-width:none}.nav-actions .desktop{display:none}.hero{margin:14px 12px;padding:23px 18px}.hero-art{font-size:52px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cover{height:135px}.cardbody{padding:9px}.price{font-size:18px}.toolbar h2{font-size:19px}.two{grid-template-columns:1fr}.overlay{padding:8px}.dialog{margin:8px auto;padding:15px}.mobilebar{display:flex;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:8px;z-index:15}.mobilebar button{background:transparent;color:#52635d;font-size:12px}.mobilebar span{display:block;font-size:19px}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202b3c}
+header{background:#173c68;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0;color:#dce8f7}
+main{max-width:1000px;margin:20px auto;padding:12px}
+.panel{background:white;padding:18px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 14px #0000000c}
+h2{margin-top:0;color:#173c68}
+input,select,textarea,button{width:100%;padding:13px;margin:7px 0;border:1px solid #d5dce5;border-radius:8px;font-size:15px}
+textarea{min-height:90px}
+button{background:#1769aa;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.ad{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0001}
+.ad img{width:100%;height:175px;object-fit:cover;background:#eee}
+.adinfo{padding:13px}
+.price{font-size:21px;color:#087c54;font-weight:bold}
+.city{color:#65758a;font-size:13px}
+.adinfo h3{margin:8px 0}
+.small{font-size:13px;color:#65758a}
+#status{padding:10px;color:#173c68}
+footer{text-align:center;padding:25px;color:#65758a}
+@media(max-width:500px){.filters{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="header"><div class="wrap nav">
-<a class="brand" href="#" onclick="showPage('all');return false">Tus<b>Anuncios</b></a>
-<div class="searchbar"><input id="q" placeholder="Busca coches, móviles, casas..." oninput="render()"><button aria-label="Buscar" onclick="render()">⌕</button></div>
-<div class="nav-actions"><button class="iconbtn desktop" onclick="showPage('favorites')" title="Favoritos">♡</button><button class="btn" onclick="openAdForm()">＋ Publicar</button></div>
-</div></header>
-<div class="wrap">
-<section class="hero"><div><h1>Encuentra lo que buscas.<br>Vende lo que ya no usas.</h1><p>Compra y vende artículos de segunda mano en tu ciudad o en cualquier lugar de España.</p><button class="btn" onclick="openAdForm()">Publicar anuncio gratis</button></div><div class="hero-art">🛍️</div></section>
-<nav class="quick" id="categories">
-<button class="chip active" data-cat="Todos" onclick="chooseCat(this)">Todo</button>
-<button class="chip" data-cat="Vehículos" onclick="chooseCat(this)">🚗 Vehículos</button>
-<button class="chip" data-cat="Inmobiliaria" onclick="chooseCat(this)">🏠 Inmobiliaria</button>
-<button class="chip" data-cat="Electrónica" onclick="chooseCat(this)">📱 Electrónica</button>
-<button class="chip" data-cat="Hogar" onclick="chooseCat(this)">🛋️ Hogar</button>
-<button class="chip" data-cat="Moda" onclick="chooseCat(this)">👕 Moda</button>
-<button class="chip" data-cat="Deportes" onclick="chooseCat(this)">⚽ Deportes</button>
-<button class="chip" data-cat="Empleo" onclick="chooseCat(this)">💼 Empleo</button>
-<button class="chip" data-cat="Servicios" onclick="chooseCat(this)">🧰 Servicios</button>
-<button class="chip" data-cat="Otros" onclick="chooseCat(this)">📦 Otros</button>
-</nav>
-<div class="toolbar"><h2 id="heading">Anuncios recientes</h2><select id="sort" onchange="render()" style="width:auto"><option value="recent">Más recientes</option><option value="low">Precio: menor a mayor</option><option value="high">Precio: mayor a menor</option></select></div>
-<div class="filters" style="display:flex;gap:9px;margin-bottom:13px"><select id="cityFilter" onchange="render()" style="max-width:220px"><option value="">Todas las ciudades</option></select><select id="condition" onchange="render()" style="max-width:190px"><option value="">Cualquier estado</option><option>Nuevo</option><option>Como nuevo</option><option>Buen estado</option><option>Aceptable</option></select></div>
-<section class="grid" id="grid"></section>
-</div>
-<nav class="mobilebar"><button onclick="showPage('all')"><span>⌂</span>Inicio</button><button onclick="showPage('favorites')"><span>♡</span>Favoritos</button><button onclick="openAdForm()"><span>＋</span>Publicar</button><button onclick="showMyAds()"><span>▤</span>Mis anuncios</button></nav>
-<footer><div class="brand">Tus<b>Anuncios</b></div><p>Un espacio para comprar y vender en España.</p><p>© 2026 TusAnuncios</p></footer>
-
-<div class="overlay" id="formOverlay"><div class="dialog">
-<div class="dhead"><h2 id="formTitle">Publicar anuncio</h2><button class="close" onclick="closeOverlay('formOverlay')">×</button></div>
+<header>
+<h1>🇪🇸 TusAnuncios</h1>
+<p>Compra y vende en toda España</p>
+</header>
+<main>
+<section class="panel">
+<h2>Publicar anuncio</h2>
 <form id="adForm">
-<div class="field"><label for="adTitle">Título *</label><input id="adTitle" maxlength="90" required placeholder="Ej. Bicicleta de montaña"></div>
-<div class="two"><div class="field"><label for="adPrice">Precio (€) *</label><input id="adPrice" type="number" min="0" step=".01" required placeholder="100"></div><div class="field"><label for="adCat">Categoría *</label><select id="adCat" required><option value="">Elige una</option><option>Vehículos</option><option>Inmobiliaria</option><option>Electrónica</option><option>Hogar</option><option>Moda</option><option>Deportes</option><option>Empleo</option><option>Servicios</option><option>Otros</option></select></div></div>
-<div class="two"><div class="field"><label for="adCity">Ciudad *</label><input id="adCity" list="cities" required placeholder="Tu ciudad"><datalist id="cities"><option>Madrid</option><option>Barcelona</option><option>Valencia</option><option>Sevilla</option><option>Zaragoza</option><option>Málaga</option><option>Murcia</option><option>Alicante</option><option>Bilbao</option><option>Granada</option><option>Córdoba</option><option>Valladolid</option><option>Cartagena</option><option>Almería</option><option>Elche</option><option>Palma</option><option>Gijón</option><option>Oviedo</option><option>Vigo</option><option>A Coruña</option><option>Toledo</option><option>Salamanca</option><option>Girona</option><option>Tarragona</option><option>Cádiz</option><option>Huelva</option><option>Jaén</option><option>Albacete</option><option>Logroño</option><option>León</option><option>Burgos</option><option>Pamplona</option><option>San Sebastián</option><option>Santander</option><option>Las Palmas</option><option>Santa Cruz de Tenerife</option><option>Ceuta</option><option>Melilla</option></datalist></div><div class="field"><label for="adCondition">Estado</label><select id="adCondition"><option>Buen estado</option><option>Nuevo</option><option>Como nuevo</option><option>Aceptable</option></select></div></div>
-<div class="field"><label for="adDesc">Descripción *</label><textarea id="adDesc" maxlength="1800" required placeholder="Explica los detalles del artículo..."></textarea></div>
-<div class="field"><label>Fotos (hasta 5)</label><label class="drop">📷 Seleccionar fotos del teléfono<input id="adPhotos" type="file" accept="image/*" multiple hidden></label><div id="preview"></div><small class="small">Las imágenes se reducen para ocupar menos espacio.</small></div>
-<div class="two"><div class="field"><label for="adSeller">Nombre (opcional)</label><input id="adSeller" maxlength="50" placeholder="Nombre"></div><div class="field"><label for="adPhone">Teléfono (opcional)</label><input id="adPhone" type="tel" placeholder="Teléfono de contacto"></div></div>
-<div class="notice">Prototipo: los anuncios y las fotos se guardan en este navegador. Todavía no se comparten con otros usuarios.</div>
-<button class="btn" style="width:100%" type="submit">Guardar anuncio</button>
-</form></div></div>
-
-<div class="overlay" id="detailOverlay"><div class="dialog"><div class="dhead"><h2>Detalle del anuncio</h2><button class="close" onclick="closeOverlay('detailOverlay')">×</button></div><div id="detailContent"></div></div></div>
+<input id="title" placeholder="Título del anuncio" required maxlength="100">
+<textarea id="description" placeholder="Descripción del producto"></textarea>
+<input id="price" type="number" min="0" step="0.01" placeholder="Precio en €" required>
+<select id="category" required>
+<option value="">Selecciona categoría</option>
+<option>Motor</option><option>Vivienda</option><option>Electrónica</option>
+<option>Hogar</option><option>Moda</option><option>Deporte</option>
+<option>Empleo</option><option>Servicios</option><option>Animales</option><option>Otros</option>
+</select>
+<input id="city" placeholder="Ciudad o municipio" required>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<button id="publish" type="submit">Publicar anuncio</button>
+</form>
+<p id="status"></p>
+</section>
+<section class="panel">
+<h2>Buscar anuncios</h2>
+<input id="search" placeholder="¿Qué estás buscando?">
+<div class="filters">
+<select id="filterCategory">
+<option value="">Todas las categorías</option>
+<option>Motor</option><option>Vivienda</option><option>Electrónica</option>
+<option>Hogar</option><option>Moda</option><option>Deporte</option>
+<option>Empleo</option><option>Servicios</option><option>Animales</option><option>Otros</option>
+</select>
+<input id="filterCity" placeholder="Filtrar por ciudad">
+</div>
+</section>
+<h2>Últimos anuncios</h2>
+<div id="ads"></div>
+<p id="empty" class="small"></p>
+</main>
+<footer>© 2026 TusAnuncios España</footer>
 <script>
-const STORE='tusanuncios_market_v3';
-let ads=[],favs=[],activeCat='Todos',page='all',editId=null,pendingPhotos=[];
-try{ads=JSON.parse(localStorage.getItem(STORE)||'[]');favs=JSON.parse(localStorage.getItem(STORE+'_favs')||'[]')}catch(e){ads=[];favs=[]}
-const $=id=>document.getElementById(id);
-function persist(){localStorage.setItem(STORE,JSON.stringify(ads));localStorage.setItem(STORE+'_favs',JSON.stringify(favs))}
-function openAdForm(id=null){editId=id;pendingPhotos=[];$('preview').innerHTML='';$('adForm').reset();if(id){let a=ads.find(x=>x.id===id);if(!a)return;$('formTitle').textContent='Editar anuncio';$('adTitle').value=a.title;$('adPrice').value=a.price;$('adCat').value=a.category;$('adCity').value=a.city;$('adCondition').value=a.condition||'Buen estado';$('adDesc').value=a.description;$('adSeller').value=a.seller||'';$('adPhone').value=a.phone||'';pendingPhotos=[...(a.images||[])];drawPreview()}else $('formTitle').textContent='Publicar anuncio';$('formOverlay').style.display='block'}
-function closeOverlay(id){$(id).style.display='none'}
-function shrink(file){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
-$('adPhotos').addEventListener('change',async e=>{for(let f of [...e.target.files]){if(pendingPhotos.length>=5)break;if(f.type.startsWith('image/'))try{pendingPhotos.push(await shrink(f))}catch(err){}}drawPreview();e.target.value=''});
-function drawPreview(){$('preview').innerHTML='';pendingPhotos.forEach((src,i)=>{let d=document.createElement('div');d.className='previewitem';let im=document.createElement('img');im.src=src;let b=document.createElement('button');b.type='button';b.textContent='×';b.onclick=()=>{pendingPhotos.splice(i,1);drawPreview()};d.append(im,b);$('preview').append(d)})}
-$('adForm').addEventListener('submit',e=>{e.preventDefault();let old=editId?ads.find(a=>a.id===editId):null;let a={id:editId||Date.now(),title:$('adTitle').value.trim(),price:Number($('adPrice').value),category:$('adCat').value,city:$('adCity').value.trim(),condition:$('adCondition').value,description:$('adDesc').value.trim(),seller:$('adSeller').value.trim(),phone:$('adPhone').value.trim(),images:[...pendingPhotos],created:old?.created||Date.now()};if(!a.images.length){alert('Añade al menos una foto.');return}if(old)ads=ads.map(x=>x.id===editId?a:x);else ads.unshift(a);try{persist()}catch(err){alert('No hay espacio suficiente en el navegador. Quita alguna foto e inténtalo otra vez.');return}closeOverlay('formOverlay');editId=null;render();alert('Anuncio guardado en este dispositivo.')});
-function chooseCat(b){activeCat=b.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));page='all';$('heading').textContent='Anuncios recientes';render()}
-function showPage(p){page=p;activeCat='Todos';document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.dataset.cat==='Todos'));$('heading').textContent=p==='favorites'?'Mis favoritos':'Anuncios recientes';render()}
-function showMyAds(){page='mine';$('heading').textContent='Mis anuncios en este dispositivo';render()}
-function updateCities(){let sel=$('cityFilter'),v=sel.value,cs=[...new Set(ads.map(a=>a.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));sel.innerHTML='<option value="">Todas las ciudades</option>'+cs.map(c=>'<option>'+esc(c)+'</option>').join('');sel.value=v}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){updateCities();let q=$('q').value.trim().toLowerCase(),city=$('cityFilter').value,cond=$('condition').value;let list=ads.filter(a=>(activeCat==='Todos'||a.category===activeCat)&&(!city||a.city===city)&&(!cond||a.condition===cond)&&(!q||[a.title,a.description,a.city,a.category].join(' ').toLowerCase().includes(q)));if(page==='favorites')list=list.filter(a=>favs.includes(a.id));if(page==='mine'){}let sort=$('sort').value;if(sort==='low')list.sort((a,b)=>a.price-b.price);else if(sort==='high')list.sort((a,b)=>b.price-a.price);else list.sort((a,b)=>b.created-a.created);let root=$('grid');root.innerHTML='';if(!list.length){root.innerHTML='<div class="empty"><strong>No se encontraron anuncios</strong>Prueba cambiando la búsqueda o publica el primero.</div>';return}
-list.forEach(a=>{let card=document.createElement('article');card.className='card';let cover=document.createElement('div');cover.className='cover';cover.onclick=()=>detail(a.id);if(a.images?.[0]){let im=document.createElement('img');im.src=a.images[0];im.alt=a.title;cover.append(im)}else cover.innerHTML='<div class="noimg">📦</div>';let heart=document.createElement('button');heart.className='fav '+(favs.includes(a.id)?'on':'');heart.textContent=favs.includes(a.id)?'♥':'♡';heart.onclick=e=>{e.stopPropagation();toggleFav(a.id)};cover.append(heart);let body=document.createElement('div');body.className='cardbody';body.innerHTML='<div class="price">'+Number(a.price).toLocaleString('es-ES')+' €</div><div class="adtitle">'+esc(a.title)+'</div><div class="sub"><span>📍 '+esc(a.city)+'</span><span>'+new Date(a.created).toLocaleDateString('es-ES')+'</span></div><span class="pill">'+esc(a.category)+'</span>';card.append(cover,body);if(page==='mine'){let tools=document.createElement('div');tools.style.cssText='padding:0 10px 10px;display:flex;gap:6px';let ed=document.createElement('button');ed.className='btn light';ed.textContent='Editar';ed.onclick=()=>openAdForm(a.id);let del=document.createElement('button');del.className='btn outline';del.textContent='Eliminar';del.onclick=()=>{if(confirm('¿Eliminar este anuncio?')){ads=ads.filter(x=>x.id!==a.id);persist();render()}};tools.append(ed,del);card.append(tools)}root.append(card)})}
-function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];persist();render()}
-function detail(id){let a=ads.find(x=>x.id===id);if(!a)return;let pics=(a.images||[]).map(x=>'<img src="'+x+'" alt="Foto del anuncio">').join('');$('detailContent').innerHTML='<div class="detailphotos">'+pics+'</div><div class="detailprice">'+Number(a.price).toLocaleString('es-ES')+' €</div><h2>'+esc(a.title)+'</h2><p class="small">📍 '+esc(a.city)+' · '+esc(a.category)+' · '+esc(a.condition||'')+'</p><p class="detaildesc">'+esc(a.description)+'</p><p class="small">Vendedor: '+esc(a.seller||'No indicado')+'</p>'+(a.phone?'<a class="btn" href="tel:'+encodeURIComponent(a.phone)+'">Llamar al vendedor</a>':'<p class="small">No se indicó teléfono de contacto.</p>')+' <button class="btn light" onclick="toggleFav('+a.id+');detail('+a.id+')">'+(favs.includes(a.id)?'♥ En favoritos':'♡ Añadir a favoritos')+'</button>';$('detailOverlay').style.display='block'}
-render();
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const form = document.getElementById("adForm");
+const statusBox = document.getElementById("status");
+const adsBox = document.getElementById("ads");
+const emptyBox = document.getElementById("empty");
+let allAds = [];
+
+function showStatus(message){statusBox.textContent=message;}
+
+async function loadAds(){
+  emptyBox.textContent="Cargando anuncios...";
+  const {data,error}=await db.from("ads").select("*").order("created_at",{ascending:false});
+  if(error){emptyBox.textContent="Error cargando anuncios: "+error.message;return;}
+  allAds=data||[];
+  renderAds();
+}
+
+function renderAds(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const cat=document.getElementById("filterCategory").value;
+  const city=document.getElementById("filterCity").value.toLowerCase();
+  const results=allAds.filter(ad=>
+    (ad.title||"").toLowerCase().includes(q) &&
+    (!cat||ad.category===cat) &&
+    (ad.city||"").toLowerCase().includes(city)
+  );
+  adsBox.replaceChildren();
+  emptyBox.textContent=results.length?"":"No se encontraron anuncios.";
+  results.forEach(ad=>{
+    const card=document.createElement("article");card.className="ad";
+    if(ad.image_url){
+      const img=document.createElement("img");img.src=ad.image_url;
+      img.alt=ad.title||"Anuncio";img.loading="lazy";card.appendChild(img);
+    }
+    const info=document.createElement("div");info.className="adinfo";
+    const title=document.createElement("h3");title.textContent=ad.title;
+    const price=document.createElement("div");price.className="price";
+    price.textContent=Number(ad.price).toLocaleString("es-ES")+" €";
+    const cityEl=document.createElement("p");cityEl.className="city";
+    cityEl.textContent="📍 "+(ad.city||"");
+    const category=document.createElement("p");category.className="small";
+    category.textContent=ad.category||"";
+    const desc=document.createElement("p");desc.textContent=ad.description||"";
+    const fav=document.createElement("button");const key="fav_"+ad.id;
+    fav.textContent=localStorage.getItem(key)?"❤️ Favorito":"♡ Favorito";
+    fav.onclick=()=>{
+      if(localStorage.getItem(key)){localStorage.removeItem(key);fav.textContent="♡ Favorito";}
+      else{localStorage.setItem(key,"1");fav.textContent="❤️ Favorito";}
+    };
+    info.append(title,price,cityEl,category,desc,fav);card.appendChild(info);adsBox.appendChild(card);
+  });
+}
+
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const publish=document.getElementById("publish");publish.disabled=true;
+  showStatus("Publicando anuncio...");
+  try{
+    let imageUrl=null;
+    const file=document.getElementById("photo").files[0];
+    if(file){
+      if(file.size>5*1024*1024)throw new Error("La imagen debe pesar menos de 5 MB.");
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Formato de imagen no permitido.");
+      const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+      const filePath=crypto.randomUUID()+"."+ext;
+      const {error:uploadError}=await db.storage.from("ad-images").upload(filePath,file,{contentType:file.type});
+      if(uploadError)throw uploadError;
+      const {data}=db.storage.from("ad-images").getPublicUrl(filePath);
+      imageUrl=data.publicUrl;
+    }
+    const ad={
+      title:document.getElementById("title").value.trim(),
+      description:document.getElementById("description").value.trim(),
+      price:Number(document.getElementById("price").value),
+      city:document.getElementById("city").value.trim(),
+      category:document.getElementById("category").value,
+      image_url:imageUrl
+    };
+    const {error}=await db.from("ads").insert([ad]);
+    if(error)throw error;
+    form.reset();showStatus("¡Anuncio publicado correctamente!");await loadAds();
+  }catch(error){showStatus("Error: "+error.message);}
+  finally{publish.disabled=false;}
+});
+["search","filterCategory","filterCity"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",renderAds);
+  document.getElementById(id).addEventListener("change",renderAds);
+});
+loadAds();
 </script>
-</body></html>
+</body>
+</html>
