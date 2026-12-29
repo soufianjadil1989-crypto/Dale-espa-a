@@ -1,58 +1,316 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dale España | Compra, vende y encuentra</title>
-<meta name="description" content="Anuncios de segunda mano, servicios, empleo y vivienda en España.">
-<style>
-:root{--g:#146b55;--g2:#eaf5f0;--ink:#17231f;--muted:#66736d;--line:#e4ebe7;--bg:#f6f8f7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif}
-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.wrap{max-width:1120px;margin:auto;padding:14px 18px}
-.bar{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.logo{font-size:24px;font-weight:900;color:var(--g);letter-spacing:-1px}.logo i{color:#f3a43b;font-style:normal}nav{display:flex;gap:18px;flex:1}nav a{color:var(--ink);text-decoration:none;font-weight:650}
-button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--g);color:#fff;font-weight:750}.btn.light{background:var(--g2);color:var(--g)}.btn.outline{background:#fff;color:var(--g);border:1px solid var(--line)}
-.hero{background:linear-gradient(125deg,#e4f2eb,#fbf4e7);padding:36px 0 30px}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-1.2px;margin:0 0 10px}.hero p{color:#58675f;margin:0 0 20px}.search{display:grid;grid-template-columns:2fr 1fr auto;gap:9px;max-width:850px}
-input,select,textarea{width:100%;border:1px solid #d9e2dd;border-radius:9px;padding:12px;background:#fff;color:var(--ink);font:inherit}.section{max-width:1120px;margin:26px auto;padding:0 18px}.section h2{font-size:22px;margin:0 0 14px}
-.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.cat{border:1px solid var(--line);border-radius:13px;background:#fff;padding:14px 8px;text-align:center;cursor:pointer}.cat:hover{border-color:var(--g)}.cat span{font-size:27px;display:block}.cat b{font-size:14px}
-.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.filters{display:flex;gap:8px}.filters select{min-width:145px;width:auto}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.pic{height:170px;background:#eaf0ed;display:grid;place-items:center;overflow:hidden;font-size:45px}.pic img{width:100%;height:100%;object-fit:cover}.body{padding:14px}.price{font-size:20px;font-weight:850;color:var(--g)}.title{font-weight:780;margin:3px 0}.meta,.muted{color:var(--muted);font-size:13px}.desc{color:#48564f;font-size:14px;min-height:42px}.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1}.pill{display:inline-block;background:var(--g2);color:var(--g);font-size:12px;padding:3px 9px;border-radius:30px}
-.empty{grid-column:1/-1;background:white;border-radius:14px;padding:35px;text-align:center;color:var(--muted)}
-.notice{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.notice ul{margin-bottom:0}
-footer{text-align:center;padding:30px 16px;color:var(--muted);font-size:13px}
-dialog{border:0;border-radius:16px;padding:0;width:min(600px,calc(100% - 24px));max-height:90vh;box-shadow:0 20px 70px #0004}dialog::backdrop{background:#10241dcc}.modal{padding:22px}.modal h2{margin:0 0 6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.full{grid-column:1/-1}.preview{max-width:100%;max-height:150px;display:none;border-radius:9px;margin-top:8px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.detailpic{height:220px;background:#eef3f0;display:grid;place-items:center;font-size:50px;overflow:hidden}.detailpic img{width:100%;height:100%;object-fit:cover}
-@media(max-width:760px){.cats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr)}.search{grid-template-columns:1fr}.bar{gap:12px}nav{order:3;width:100%;gap:13px}}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.filters{width:100%}.filters select{flex:1;min-width:0}.wrap{padding:12px}.section{padding:0 12px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}}
-</style></head>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TusAnuncios — Compra, vende y encuentra en España</title>
+  <meta name="description" content="Portal de anuncios clasificados en España: vehículos, vivienda, empleo, electrónica y servicios con contacto directo." />
+  <meta property="og:title" content="TusAnuncios — Anuncios en España" />
+  <meta property="og:description" content="Publica gratis y contacta por WhatsApp en tu ciudad." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --green: #146c43;
+      --green-dark: #0f5132;
+      --green-soft: #eaf5ef;
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 13px 0; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 1.35rem; font-weight: 900; color: var(--green); text-decoration: none;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #198754; }
+    .nav-links { display: flex; gap: 16px; font-size: 0.94rem; color: var(--muted); }
+    .nav-links a { color: inherit; text-decoration: none; font-weight: 600; }
+    .nav-links a:hover { color: var(--green); }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 15px;
+      font-weight: 700; cursor: pointer; font-size: 0.92rem; transition: 0.18s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-soft { background: var(--green-soft); color: var(--green); }
+    .btn-wa { background: #16a34a; color: #fff; text-decoration: none; }
+    .btn-wa:hover { background: #15803d; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(180deg, #e9f5ee 0%, var(--bg) 100%);
+      padding: 34px 0 26px; border-bottom: 1px solid var(--border);
+    }
+    .hero h1 { font-size: clamp(1.75rem, 4vw, 2.6rem); line-height: 1.15; max-width: 740px; }
+    .hero p { color: var(--muted); margin: 10px 0 18px; max-width: 620px; }
+
+    .search-box {
+      display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 10px;
+      background: var(--card); padding: 12px; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+    }
+    .search-box input, .search-box select {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: #fff;
+    }
+    .trust-row {
+      display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px;
+      font-size: 0.87rem; color: var(--muted);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 700;
+    }
+
+    /* Sections */
+    section { padding: 30px 0; }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .sec-head h2 { font-size: 1.3rem; }
+    .sec-sub { color: var(--muted); font-size: 0.9rem; }
+
+    .cats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px;
+    }
+    .cat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 12px; text-align: center; cursor: pointer; transition: 0.18s ease;
+    }
+    .cat-card:hover, .cat-card.active {
+      border-color: var(--green); transform: translateY(-2px); background: #fcfffd;
+    }
+    .cat-icon { font-size: 1.7rem; margin-bottom: 6px; }
+    .cat-title { font-weight: 800; font-size: 0.98rem; }
+    .cat-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar select {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff;
+    }
+
+    .ads-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 14px;
+    }
+    .ad-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .ad-thumb {
+      height: 138px; background: var(--green-soft);
+      display: flex; align-items: center; justify-content: center; font-size: 2.5rem; position: relative;
+    }
+    .fav-btn {
+      position: absolute; top: 10px; right: 10px;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: #fff; cursor: pointer; font-size: 1rem;
+    }
+    .fav-btn.active { color: #dc2626; border-color: #fecaca; }
+    .ad-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .ad-price { font-size: 1.15rem; font-weight: 900; color: var(--green); }
+    .ad-title { font-weight: 800; font-size: 1rem; }
+    .ad-desc { font-size: 0.88rem; color: var(--muted); }
+    .ad-meta { font-size: 0.82rem; color: var(--muted); margin-top: auto; padding-top: 6px; }
+    .ad-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .ad-actions .btn { flex: 1; padding: 8px 10px; font-size: 0.85rem; }
+
+    .info-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; display: grid; gap: 8px;
+    }
+
+    /* Modals */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius); width: 100%; max-width: 460px;
+      padding: 20px; display: grid; gap: 11px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal input, .modal select, .modal textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 0.94rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); background: #fff;
+      padding: 22px 0; margin-top: 24px; color: var(--muted); font-size: 0.9rem;
+    }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+
+    @media (max-width: 740px) {
+      .search-box { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
 <body>
-<header><div class="wrap bar"><div class="logo">Dale<i>•</i>España</div><nav><a href="#categorias">Categorías</a><a href="#anuncios">Anuncios</a><a href="#seguridad">Seguridad</a></nav><button class="btn" id="newAd">＋ Publicar anuncio</button></div></header>
-<section class="hero"><div class="wrap"><h1>Compra, vende y encuentra<br>lo que necesitas en España.</h1><p>Anuncios de segunda mano, servicios y oportunidades cerca de ti.</p><div class="search"><input id="query" placeholder="¿Qué estás buscando?"><select id="location"><option value="">Toda España</option><option>Madrid</option><option>Murcia</option><option>Alicante</option><option>Barcelona</option><option>Valencia</option><option>Almería</option><option>Cartagena</option></select><button class="btn" id="find">Buscar</button></div></div></section>
-<section class="section" id="categorias"><h2>Explora por categorías</h2><div class="cats">
-<div class="cat" data-c="Vehículos"><span>🚗</span><b>Vehículos</b></div><div class="cat" data-c="Vivienda"><span>🏠</span><b>Vivienda</b></div><div class="cat" data-c="Empleo"><span>💼</span><b>Empleo</b></div><div class="cat" data-c="Electrónica"><span>📱</span><b>Electrónica</b></div><div class="cat" data-c="Hogar"><span>🛋️</span><b>Hogar</b></div><div class="cat" data-c="Servicios"><span>🧰</span><b>Servicios</b></div></div></section>
-<section class="section" id="anuncios"><div class="controls"><h2 style="margin:0">Anuncios recientes</h2><div class="filters"><select id="catFilter"><option value="">Todas las categorías</option><option>Vehículos</option><option>Vivienda</option><option>Empleo</option><option>Electrónica</option><option>Hogar</option><option>Servicios</option></select><select id="order"><option value="recent">Más recientes</option><option value="cheap">Menor precio</option><option value="expensive">Mayor precio</option></select></div></div><div class="grid" id="results"></div></section>
-<section class="section" id="seguridad"><h2>Compra y vende con seguridad</h2><div class="notice"><b>Consejos importantes</b><ul><li>Comprueba el artículo y la identidad del vendedor antes de pagar.</li><li>No compartas contraseñas, códigos SMS ni datos bancarios.</li><li>Evita enlaces de pago enviados por desconocidos.</li><li>Si detectas un anuncio sospechoso, no continúes la operación.</li></ul><p class="muted">Dale España es un proyecto independiente y no está afiliado a Milanuncios.</p></div></section>
-<footer>© 2026 Dale España · Proyecto independiente · Versión de prueba</footer>
-<dialog id="formModal"><div class="modal"><h2>Publicar un anuncio</h2><p class="muted">En esta versión de prueba, el anuncio se guarda únicamente en este navegador.</p><form id="adForm"><div class="formgrid"><input class="full" name="title" placeholder="Título claro del anuncio" maxlength="75" required><select name="category" required><option value="">Categoría</option><option>Vehículos</option><option>Vivienda</option><option>Empleo</option><option>Electrónica</option><option>Hogar</option><option>Servicios</option></select><input name="price" type="number" min="0" step="1" placeholder="Precio en € (0 = gratis)" required><input name="city" placeholder="Ciudad" required><input name="emoji" placeholder="Icono, por ejemplo 🚗" maxlength="4" value="📦"><label class="muted">Foto (opcional)<input type="file" id="photo" accept="image/*"></label><img id="photoPreview" class="preview full"><textarea class="full" name="description" rows="3" maxlength="500" placeholder="Describe el producto o servicio" required></textarea></div><p class="muted">No publiques datos privados ni información sensible.</p><div class="modalfoot"><button type="button" class="btn light" id="cancel">Cancelar</button><button class="btn">Guardar anuncio</button></div></form></div></dialog>
-<dialog id="detailModal"><div id="detailContent"></div></dialog>
-<script>
-const samples=[
-{ id:"s1",title:"Bicicleta urbana en buen estado",category:"Hogar",price:85,city:"Murcia",emoji:"🚲",description:"Bicicleta para ciudad. Se puede ver en Murcia.",created:Date.now()-1e5},
-{ id:"s2",title:"Teléfono móvil libre",category:"Electrónica",price:140,city:"Madrid",emoji:"📱",description:"Móvil libre, funcionando correctamente.",created:Date.now()-2e5},
-{ id:"s3",title:"Ayudante de almacén — oferta de ejemplo",category:"Empleo",price:0,city:"Alicante",emoji:"💼",description:"Ejemplo informativo. Comprueba siempre las condiciones del empleo.",created:Date.now()-3e5},
-{ id:"s4",title:"Mesa de comedor",category:"Hogar",price:60,city:"Valencia",emoji:"🪑",description:"Mesa de comedor de segunda mano.",created:Date.now()-4e5},
-{ id:"s5",title:"Montaje de muebles",category:"Servicios",price:25,city:"Murcia",emoji:"🧰",description:"Ejemplo de anuncio de servicios.",created:Date.now()-5e5},
-{ id:"s6",title:"Coche familiar",category:"Vehículos",price:4200,city:"Almería",emoji:"🚗",description:"Anuncio de ejemplo. Verifica documentación y estado.",created:Date.now()-6e5}
-];
-const read=()=>{try{return JSON.parse(localStorage.getItem("daleAdsV2")||"[]")}catch{return []}};
-const write=a=>localStorage.setItem("daleAdsV2",JSON.stringify(a));
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let activeCat="",photoData="";
-function render(){let all=[...read(),...samples],q=document.querySelector("#query").value.trim().toLowerCase(),city=document.querySelector("#location").value,cat=activeCat||document.querySelector("#catFilter").value,sort=document.querySelector("#order").value;
-all=all.filter(a=>(!q||(a.title+" "+a.description+" "+a.category).toLowerCase().includes(q))&&(!city||a.city.toLowerCase()===city.toLowerCase())&&(!cat||a.category===cat));
-if(sort==="cheap")all.sort((a,b)=>a.price-b.price);else if(sort==="expensive")all.sort((a,b)=>b.price-a.price);else all.sort((a,b)=>b.created-a.created);
-document.querySelector("#results").innerHTML=all.length?all.map(a=>`<article class="card"><div class="pic">${a.photo?`<img src="${a.photo}" alt="">`:esc(a.emoji||"📦")}</div><div class="body"><div class="price">${a.price===0?"Gratis":Number(a.price).toLocaleString("es-ES")+" €"}</div><div class="title">${esc(a.title)}</div><div class="meta">📍 ${esc(a.city)} · ${esc(a.category)}</div><p class="desc">${esc(a.description)}</p><button class="btn light" style="width:100%" onclick="details('${esc(a.id)}')">Ver anuncio</button></div></article>`).join(""):'<div class="empty">No hay anuncios que coincidan con tu búsqueda.</div>'}
-function details(id){let a=[...read(),...samples].find(x=>x.id===id);if(!a)return;document.querySelector("#detailContent").innerHTML=`<div class="detailpic">${a.photo?`<img src="${a.photo}" alt="">`:esc(a.emoji||"📦")}</div><div class="modal"><div class="price">${a.price===0?"Gratis":Number(a.price).toLocaleString("es-ES")+" €"}</div><h2>${esc(a.title)}</h2><p class="muted">📍 ${esc(a.city)} · ${esc(a.category)}</p><p>${esc(a.description)}</p><p class="muted">Anuncio de prueba. La mensajería y el contacto seguro se activarán al publicar la plataforma.</p><div class="modalfoot"><button class="btn light" onclick="document.querySelector('#detailModal').close()">Cerrar</button><button class="btn outline" onclick="alert('La función de denunciar estará disponible en la versión online.')">Denunciar</button></div></div>`;document.querySelector("#detailModal").showModal()}
-window.details=details;
-document.querySelector("#find").onclick=render;document.querySelector("#query").oninput=render;document.querySelector("#location").onchange=render;document.querySelector("#order").onchange=render;document.querySelector("#catFilter").onchange=()=>{activeCat="";render()};
-document.querySelectorAll(".cat").forEach(el=>el.onclick=()=>{activeCat=el.dataset.c;document.querySelector("#catFilter").value=activeCat;document.querySelector("#anuncios").scrollIntoView({behavior:"smooth"});render()});
-const fm=document.querySelector("#formModal");document.querySelector("#newAd").onclick=()=>fm.showModal();document.querySelector("#cancel").onclick=()=>fm.close();
-document.querySelector("#photo").onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>1200000){alert("La foto debe ser menor de 1,2 MB en esta demo.");e.target.value="";return}let r=new FileReader();r.onload=()=>{photoData=r.result;let im=document.querySelector("#photoPreview");im.src=photoData;im.style.display="block"};r.readAsDataURL(f)};
-document.querySelector("#adForm").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let ads=read();ads.unshift({...d,id:"u"+Date.now(),price:Number(d.price),photo:photoData,created:Date.now()});try{write(ads)}catch{alert("No hay espacio suficiente para guardar la foto. Prueba sin foto.");return}e.target.reset();photoData="";document.querySelector("#photoPreview").style.display="none";fm.close();activeCat="";document.querySelector("#catFilter").value="";render();document.querySelector("#anuncios").scrollIntoView({behavior:"smooth"})};
-render();
-</script></body></html>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#"><span>TusAnuncios</span><span class="dot"></span></a>
+      <nav class="nav-links">
+        <a href="#categorias">Categorías</a>
+        <a href="#anuncios">Anuncios</a>
+        <a href="#seguridad">Seguridad</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-outline" id="shareSiteBtn" type="button">Compartir</button>
+        <button class="btn btn-primary" id="openPublishBtn" type="button">+ Publicar anuncio</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Compra, vende y encuentra lo que necesitas en España.</h1>
+      <p>Anuncios locales de segunda mano, vehículos, vivienda, empleo y servicios con contacto directo.</p>
+
+      <form class="search-box" id="searchForm">
+        <input id="qInput" type="search" placeholder="¿Qué estás buscando? (ej. furgoneta, piso, empleo)" />
+        <select id="citySelect">
+          <option value="">Toda España</option>
+          <option value="Murcia">Murcia</option>
+          <option value="Madrid">Madrid</option>
+          <option value="Barcelona">Barcelona</option>
+          <option value="Valencia">Valencia</option>
+          <option value="Sevilla">Sevilla</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Buscar</button>
+      </form>
+
+      <div class="trust-row">
+        <span>✓ Gratis para empezar</span>
+        <span>✓ Sin registro obligatorio</span>
+        <span>✓ Contacto directo por WhatsApp</span>
+      </div>
+
+      <div class="chips" id="cityChips">
+        <button type="button" class="chip active" data-city="">Todas</button>
+        <button type="button" class="chip" data-city="Murcia">Murcia</button>
+        <button type="button" class="chip" data-city="Madrid">Madrid</button>
+        <button type="button" class="chip" data-city="Barcelona">Barcelona</button>
+        <button type="button" class="chip" data-city="Valencia">Valencia</button>
+        <button type="button" class="chip" data-city="Sevilla">Sevilla</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="categorias">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Explora por categorías</h2>
+        <span class="sec-sub">Filtra con un toque</span>
+      </div>
+      <div class="cats-grid" id="catsGrid"></div>
+    </div>
+  </section>
+
+  <section id="anuncios">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>Anuncios disponibles</h2>
+          <span class="sec-sub" id="adsCount">Cargando...</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-soft" id="onlyFavsBtn" type="button">♥ Favoritos (0)</button>
+          <select id="sortSelect">
+            <option value="new">Más recientes</option>
+            <option value="low">Precio: menor a mayor</option>
+            <option value="high">Precio: mayor a menor</option>
+          </select>
+        </div>
+      </div>
+      <div class="ads-grid" id="adsGrid"></div>
+    </div>
+  </section>
+
+  <section id="seguridad">
+    <div class="container">
+      <div class="info-box">
+        <h3>Consejos de seguridad</h3>
+        <p class="sec-sub">Queda en lugares públicos, revisa el producto o contrato antes de pagar y desconfía de adelantos por enlaces externos.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-row">
+      <div><strong>TusAnuncios</strong> — Clasificados en España</div>
+      <div id="toastMsg" class="sec-sub">Guardado local activo</div>
+    </div>
+  </footer>
+
+  <!-- Modal Publicar -->
+  <div class="backdrop" id="publishModal">
+    <form class="modal" id="publishForm">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Publicar anuncio</h3>
+        <button type="button" class="btn btn-soft" data-close="publishModal">✕</button>
+      </div>
+      <input required name="title" placeholder="Título (ej. Furgoneta 2018 revisada)" />
+      <input required name="price" type="number" min="0" placeholder="Precio (€)" />
+      <select name="category">
+        <option value="Vehículos">Vehículos</option>
+        <option value="Vivienda">Vivienda</option>
+        <option value="Empleo">Empleo</option>
+        <option value="Electrónica">Electrónica</option>
+        <option value="Hogar">Hogar</option>
+        <option value="Servicios">Servicios</option>
+      </select>
+      <select name="city">
+        <option value="Murcia">Murcia</option>
+        <option value="Madrid">Madrid</option>
+        <option value="Barcelona">Barcelona</option>
+        <option value="Valencia">Valencia</option>
+        <option value="Sevilla">Sevilla</option>
+      </select>
+      <input required name="phone" type="tel" placeholder="WhatsApp (ej. 34600111222)" />
+      <textarea rows="3" name="desc" placeholder="Descripción breve..."></textarea>
+      <button class="btn btn-primary" type="submit">Publicar ahora</button>
+    </form>
+  </div>
+
+  <!-- Modal Detalle -->
+  <div class="backdrop" id="detailModal">
+    <div class="modal" id="detailContent"></div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { name: "Vehículos",
