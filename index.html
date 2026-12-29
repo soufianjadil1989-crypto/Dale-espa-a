@@ -10,17 +10,19 @@
 <title>TusAnuncios España</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#087f70;--green-dark:#07594f;--mint:#e7f6f0;--ink:#172b27;--muted:#71817c;--bg:#f5f8f6;--line:#e4ece8;--gold:#f2b544;--danger:#b42318;--wa:#25D366;--shadow:0 12px 35px rgba(16,54,43,.08)}
+:root{--green:#087f70;--green-dark:#07594f;--mint:#e7f6f0;--ink:#172b27;--muted:#71817c;--bg:#f5f8f6;--line:#e4ece8;--gold:#f2b544;--danger:#b42318;--wa:#25D366;--purple:#6b46c1;--purple-soft:#efe9ff;--shadow:0 12px 35px rgba(16,54,43,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar{max-width:1180px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.topbar{max-width:1180px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--green-dark);white-space:nowrap}.brand span{color:var(--gold)}
-.publish,.primary,.ghost,.wa-btn,.call-btn{border:0;border-radius:12px;padding:12px 17px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.publish,.primary,.ghost,.wa-btn,.call-btn,.chat-btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .publish,.primary{background:var(--green);color:#fff;box-shadow:0 5px 14px #087f7025}
 .publish:hover,.primary:hover{background:var(--green-dark)}
 .wa-btn{background:var(--wa);color:#fff}
 .call-btn{background:#123d35;color:#fff}
+.chat-btn{background:var(--purple);color:#fff}
 .ghost{background:#eff4f1;color:var(--ink)}
 .search-wrap{max-width:1180px;margin:auto;padding:0 20px 14px}
 .searchbar{display:flex;gap:9px;flex-wrap:wrap}
@@ -53,10 +55,21 @@ main{max-width:1180px;margin:auto;padding:22px 20px 50px}
 .name{font-weight:750;margin:7px 0 8px;line-height:1.35;min-height:40px;cursor:pointer}
 .name:hover{color:var(--green-dark);text-decoration:underline}
 .meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:12px}
-.tag{display:inline-block;margin:11px 0 0;padding:5px 9px;border-radius:30px;background:var(--mint);color:var(--green-dark);font-size:11px;font-weight:750;align-self:flex-start}
+.phone-line{margin-top:8px;font-size:12px;font-weight:800;color:#123d35;background:#f3f8f5;border:1px solid var(--line);border-radius:9px;padding:6px 9px}
+.tag{display:inline-block;margin:10px 0 0;padding:5px 9px;border-radius:30px;background:var(--mint);color:var(--green-dark);font-size:11px;font-weight:750;align-self:flex-start}
 .description{font-size:13px;color:#667770;line-height:1.45;margin:9px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card-wa{margin-top:auto;padding-top:10px}
-.card-wa .wa-btn{width:100%;padding:9px 12px;font-size:13px}
+.card-actions{margin-top:auto;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.card-actions .wa-btn,.card-actions .call-btn,.card-actions .chat-btn{padding:9px 8px;font-size:12px}
+.card-actions .chat-btn{grid-column:1 / -1}
+.contact-box{margin-top:12px;padding:12px 14px;border-radius:14px;background:#f4faf7;border:1px solid #d5e7df;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.contact-box strong{font-size:15px;color:#123d35}
+.chat-box{display:flex;flex-direction:column;height:420px}
+.chat-messages{flex:1;overflow-y:auto;background:#f5f8f6;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.4;background:#fff;border:1px solid var(--line);align-self:flex-start}
+.msg.me{background:var(--purple-soft);border-color:#d5c6ff;align-self:flex-end}
+.msg-meta{font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:700}
+.chat-form{display:flex;gap:8px}.chat-form input{flex:1}
+.inbox-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fafcfb;margin-bottom:8px}
 .empty{background:#fff;border:1px dashed #cbdcd3;border-radius:18px;text-align:center;padding:45px 15px;color:var(--muted)}
 .empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:7px}
 .status{margin:12px 0;color:var(--green-dark);font-size:14px;min-height:20px}
@@ -86,7 +99,7 @@ textarea{min-height:105px;resize:vertical}
 .viewer-prev{left:15px}.viewer-next{right:15px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){
-  .topbar{padding:12px 14px}.brand{font-size:21px}.publish{padding:10px 12px;font-size:13px}
+  .topbar{padding:12px 14px}.brand{font-size:21px}.publish,.ghost{padding:10px 11px;font-size:12px}
   .search-wrap{padding:0 14px 12px}.searchbar{gap:7px}.searchbar .primary{padding:10px 12px;width:100%}
   main{padding:15px 14px 35px}.hero{padding:27px 20px;border-radius:19px}.hero:after{right:1%;font-size:70px;opacity:.35}
   .hero-content{max-width:100%}.hero p{font-size:14px}.trust{gap:10px;font-size:11px}
@@ -101,7 +114,10 @@ textarea{min-height:105px;resize:vertical}
 <header>
   <div class="topbar">
     <div class="brand">Tus<span>Anuncios</span></div>
-    <button class="publish" type="button" onclick="openForm()">＋ Publicar anuncio</button>
+    <div class="nav-actions">
+      <button class="ghost" type="button" onclick="openInbox()">💬 Mis chats</button>
+      <button class="publish" type="button" onclick="openForm()">＋ Publicar anuncio</button>
+    </div>
   </div>
   <div class="search-wrap">
     <div class="searchbar">
@@ -189,7 +205,10 @@ textarea{min-height:105px;resize:vertical}
           <option>Las Palmas de Gran Canaria</option><option>Santa Cruz de Tenerife</option><option>Ceuta</option><option>Melilla</option>
         </datalist>
       </div>
-      <div class="group"><label class="field-label" for="phone">Teléfono / WhatsApp (opcional)</label><input id="phone" type="tel" maxlength="20" placeholder="Ej.: 600123456"></div>
+      <div class="group">
+        <label class="field-label" for="phone">Teléfono / WhatsApp *</label>
+        <input id="phone" type="tel" required maxlength="20" placeholder="Ej.: +34 600123456 o 600123456">
+      </div>
       <div class="group"><label class="field-label" for="description">Descripción *</label><textarea id="description" maxlength="1500" required placeholder="Explica el estado y los detalles del artículo..."></textarea></div>
       <div class="group">
         <label class="field-label" for="media">Fotos y vídeos del anuncio</label>
@@ -201,7 +220,7 @@ textarea{min-height:105px;resize:vertical}
       </div>
       <div id="modalStatus" class="modal-status" role="alert"></div>
       <button class="primary submit" id="publishBtn" type="submit">Publicar anuncio</button>
-      <p class="hint">Si añades tu teléfono, será visible para los compradores.</p>
+      <p class="hint">El teléfono será visible para contacto por llamada y WhatsApp.</p>
     </form>
   </div>
 </div>
@@ -213,6 +232,35 @@ textarea{min-height:105px;resize:vertical}
       <button class="close" type="button" onclick="closeDetail()" aria-label="Cerrar">×</button>
     </div>
     <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="chatModal" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+  <div class="modalbox">
+    <div class="modalhead">
+      <h2 id="chatTitle">Chat del anuncio</h2>
+      <button class="close" type="button" onclick="closeChat()" aria-label="Cerrar">×</button>
+    </div>
+    <div class="group" style="margin-top:0">
+      <input id="chatSender" maxlength="40" placeholder="Tu nombre (ej.: Soufian)">
+    </div>
+    <div class="chat-box">
+      <div id="chatMessages" class="chat-messages"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" required maxlength="600" placeholder="Escribe un mensaje...">
+        <button class="primary" type="submit">Enviar</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="inboxModal" role="dialog" aria-modal="true" aria-labelledby="inboxTitle">
+  <div class="modalbox">
+    <div class="modalhead">
+      <h2 id="inboxTitle">Mis chats</h2>
+      <button class="close" type="button" onclick="closeInbox()" aria-label="Cerrar">×</button>
+    </div>
+    <div id="inboxBody"></div>
   </div>
 </div>
 
@@ -236,9 +284,16 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 
 let db = null, allAds = [], selectedCategory = "Todos", selectedFiles = [];
 let viewerMedia = [], viewerIndex = 0;
+let activeChatAd = null, chatChannel = null;
+const renderedMsgIds = new Set();
+
 const $ = id => document.getElementById(id);
 const statusBox = $("status"), modalStatus = $("modalStatus");
 
+function syncBodyScroll() {
+  const anyOpen = ["modal", "detailModal", "chatModal", "inboxModal"].some(id => $(id).classList.contains("open"));
+  document.body.style.overflow = anyOpen ? "hidden" : "";
+}
 function setStatus(message, isError = false) {
   statusBox.textContent = message;
   statusBox.style.color = isError ? "var(--danger)" : "var(--green-dark)";
@@ -247,13 +302,18 @@ function setModalStatus(message, isError = false) {
   modalStatus.textContent = message;
   modalStatus.style.color = isError ? "var(--danger)" : "var(--green-dark)";
 }
-function openForm() { setModalStatus(""); $("modal").classList.add("open"); document.body.style.overflow = "hidden"; }
-function closeForm() { $("modal").classList.remove("open"); if (!$("detailModal").classList.contains("open")) document.body.style.overflow = ""; }
-function closeDetail() { $("detailModal").classList.remove("open"); if (!$("modal").classList.contains("open")) document.body.style.overflow = ""; }
+function openForm() { setModalStatus(""); $("modal").classList.add("open"); syncBodyScroll(); }
+function closeForm() { $("modal").classList.remove("open"); syncBodyScroll(); }
+function closeDetail() { $("detailModal").classList.remove("open"); syncBodyScroll(); }
+function closeInbox() { $("inboxModal").classList.remove("open"); syncBodyScroll(); }
+
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) closeForm(); });
 $("detailModal").addEventListener("click", e => { if (e.target === $("detailModal")) closeDetail(); });
+$("inboxModal").addEventListener("click", e => { if (e.target === $("inboxModal")) closeInbox(); });
+$("chatModal").addEventListener("click", e => { if (e.target === $("chatModal")) closeChat(); });
+
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeViewer(); closeForm(); closeDetail(); }
+  if (e.key === "Escape") { closeViewer(); closeChat(); closeInbox(); closeForm(); closeDetail(); }
   if ($("viewer").classList.contains("open")) {
     if (e.key === "ArrowLeft") changeViewer(-1);
     if (e.key === "ArrowRight") changeViewer(1);
@@ -275,17 +335,20 @@ function formatPrice(value) {
   return (Number.isFinite(n) ? n : 0).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " €";
 }
 function safeText(value) { return value == null ? "" : String(value); }
+function adKey(ad) { return String(ad.id ?? ad.title); }
+function rawPhone(ad) { return safeText(ad?.phone || ad?.whatsapp || ad?.telefono || "").trim(); }
 function cleanPhone(raw) {
   const digits = safeText(raw).replace(/[^\d+]/g, "");
   return digits.length >= 6 ? digits : "";
 }
 function whatsappNumber(raw) {
   let d = safeText(raw).replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
   if (d.length === 9 && /^[6789]/.test(d)) d = "34" + d;
-  return d;
+  return d.length >= 8 ? d : "";
 }
 function whatsappUrl(ad) {
-  const waNum = whatsappNumber(ad.phone);
+  const waNum = whatsappNumber(rawPhone(ad));
   if (!waNum) return "";
   return "https://wa.me/" + waNum + "?text=" + encodeURIComponent("Hola, me interesa tu anuncio: " + safeText(ad.title));
 }
@@ -327,7 +390,7 @@ function renderAds() {
   let results = allAds.filter(ad => {
     const matchCat = selectedCategory === "Todos" || ad.category === selectedCategory;
     const matchCity = !cityQ || safeText(ad.city).toLocaleLowerCase("es").includes(cityQ);
-    const hay = [ad.title, ad.description, ad.city, ad.category].map(safeText).join(" ").toLocaleLowerCase("es");
+    const hay = [ad.title, ad.description, ad.city, ad.category, rawPhone(ad)].map(safeText).join(" ").toLocaleLowerCase("es");
     return matchCat && matchCity && hay.includes(q);
   });
   if (sort === "low") results.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
@@ -335,6 +398,7 @@ function renderAds() {
   $("ads").replaceChildren();
   if (!results.length) { showEmpty("No hay anuncios que coincidan", "Prueba con otra búsqueda, ciudad o categoría."); return; }
   $("empty").hidden = true;
+
   results.forEach(ad => {
     const card = document.createElement("article"); card.className = "card";
     const media = getAdMedia(ad);
@@ -354,6 +418,7 @@ function renderAds() {
     } else {
       const no = document.createElement("span"); no.className = "no-photo"; no.textContent = "🛍️"; photo.appendChild(no);
     }
+
     const info = document.createElement("div"); info.className = "info";
     const price = document.createElement("div"); price.className = "price"; price.textContent = formatPrice(ad.price);
     const title = document.createElement("div"); title.className = "name"; title.textContent = safeText(ad.title);
@@ -363,23 +428,35 @@ function renderAds() {
     const date = document.createElement("span");
     if (ad.created_at) { const d = new Date(ad.created_at); if (!isNaN(d)) date.textContent = d.toLocaleDateString("es-ES"); }
     meta.append(city, date);
+
+    const phoneText = rawPhone(ad);
+    const phoneLine = document.createElement("div"); phoneLine.className = "phone-line";
+    phoneLine.textContent = phoneText ? "📞 " + phoneText : "📞 Sin teléfono";
+
     const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = safeText(ad.category);
     const desc = document.createElement("p"); desc.className = "description"; desc.textContent = safeText(ad.description);
-    info.append(price, title, meta, tag, desc);
+    info.append(price, title, meta, phoneLine, tag, desc);
 
+    const actions = document.createElement("div"); actions.className = "card-actions";
     const waLink = whatsappUrl(ad);
+    const phone = cleanPhone(phoneText);
     if (waLink) {
-      const waWrap = document.createElement("div"); waWrap.className = "card-wa";
       const waBtn = document.createElement("a");
-      waBtn.className = "wa-btn";
-      waBtn.href = waLink;
-      waBtn.target = "_blank";
-      waBtn.rel = "noopener noreferrer";
-      waBtn.textContent = "💬 WhatsApp";
-      waWrap.appendChild(waBtn);
-      info.appendChild(waWrap);
+      waBtn.className = "wa-btn"; waBtn.href = waLink; waBtn.target = "_blank"; waBtn.rel = "noopener noreferrer";
+      waBtn.textContent = "💬 WhatsApp"; actions.appendChild(waBtn);
     }
+    if (phone) {
+      const callBtn = document.createElement("a");
+      callBtn.className = "call-btn"; callBtn.href = "tel:" + phone;
+      callBtn.textContent = "📞 Llamar"; actions.appendChild(callBtn);
+    }
+    const chatBtn = document.createElement("button");
+    chatBtn.type = "button"; chatBtn.className = "chat-btn";
+    chatBtn.textContent = "✉️ Chat interno";
+    chatBtn.onclick = () => openChat(ad);
+    actions.appendChild(chatBtn);
 
+    info.appendChild(actions);
     card.append(photo, info); $("ads").appendChild(card);
   });
 }
@@ -404,35 +481,171 @@ function openDetail(ad) {
   const meta = document.createElement("div"); meta.className = "meta";
   meta.textContent = "📍 " + safeText(ad.city) + (ad.category ? " · " + safeText(ad.category) : "");
   const desc = document.createElement("p"); desc.className = "detail-desc"; desc.textContent = safeText(ad.description);
-  const actions = document.createElement("div"); actions.className = "detail-actions";
+  body.append(price, meta, desc);
 
-  const phone = cleanPhone(ad.phone);
-  if (phone) {
-    const waLink = whatsappUrl(ad);
-    if (waLink) {
-      const wa = document.createElement("a");
-      wa.className = "wa-btn";
-      wa.href = waLink;
-      wa.target = "_blank";
-      wa.rel = "noopener noreferrer";
-      wa.textContent = "💬 WhatsApp";
-      actions.appendChild(wa);
-    }
-    const call = document.createElement("a");
-    call.className = "call-btn";
-    call.href = "tel:" + phone;
-    call.textContent = "📞 Llamar";
-    actions.appendChild(call);
+  const phoneText = rawPhone(ad);
+  const phone = cleanPhone(phoneText);
+  const waLink = whatsappUrl(ad);
+
+  const contactBox = document.createElement("div"); contactBox.className = "contact-box";
+  const phoneLabel = document.createElement("strong");
+  phoneLabel.textContent = phoneText ? "📱 Teléfono: " + phoneText : "📱 Sin teléfono registrado";
+  contactBox.appendChild(phoneLabel);
+  if (phoneText) {
+    const copyPhone = document.createElement("button"); copyPhone.type = "button"; copyPhone.className = "ghost"; copyPhone.textContent = "Copiar número";
+    copyPhone.onclick = async () => {
+      try { await navigator.clipboard.writeText(phoneText); copyPhone.textContent = "¡Número copiado!"; }
+      catch { copyPhone.textContent = "No se pudo copiar"; }
+    };
+    contactBox.appendChild(copyPhone);
   }
+  body.appendChild(contactBox);
 
+  const actions = document.createElement("div"); actions.className = "detail-actions";
+  const chatBtn = document.createElement("button"); chatBtn.type = "button"; chatBtn.className = "chat-btn";
+  chatBtn.textContent = "✉️ Chat interno"; chatBtn.onclick = () => openChat(ad);
+  actions.appendChild(chatBtn);
+
+  if (waLink) {
+    const wa = document.createElement("a"); wa.className = "wa-btn"; wa.href = waLink; wa.target = "_blank"; wa.rel = "noopener noreferrer";
+    wa.textContent = "💬 WhatsApp"; actions.appendChild(wa);
+  }
+  if (phone) {
+    const call = document.createElement("a"); call.className = "call-btn"; call.href = "tel:" + phone;
+    call.textContent = "📞 Llamar"; actions.appendChild(call);
+  }
   const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "ghost"; copyBtn.textContent = "Copiar enlace";
   copyBtn.onclick = async () => {
     try { await navigator.clipboard.writeText(location.href); copyBtn.textContent = "¡Copiado!"; }
     catch { copyBtn.textContent = "No se pudo copiar"; }
   };
-  actions.appendChild(copyBtn); body.append(price, meta, desc, actions);
-  $("detailModal").classList.add("open"); document.body.style.overflow = "hidden";
+  actions.appendChild(copyBtn);
+  body.appendChild(actions);
+
+  $("detailModal").classList.add("open"); syncBodyScroll();
 }
+
+/* CHAT INTERNO + MIS CHATS */
+function saveRecentChat(ad) {
+  const list = JSON.parse(localStorage.getItem("ta_recent_chats") || "[]");
+  const id = adKey(ad);
+  const filtered = list.filter(x => x.id !== id);
+  filtered.unshift({ id, title: safeText(ad.title), city: safeText(ad.city), price: ad.price });
+  localStorage.setItem("ta_recent_chats", JSON.stringify(filtered.slice(0, 25)));
+}
+
+function openInbox() {
+  const list = JSON.parse(localStorage.getItem("ta_recent_chats") || "[]");
+  const body = $("inboxBody"); body.replaceChildren();
+  if (!list.length) {
+    const p = document.createElement("p"); p.className = "hint";
+    p.textContent = "Aún no has iniciado ningún chat. Abre un anuncio y pulsa «Chat interno».";
+    body.appendChild(p);
+  } else {
+    list.forEach(item => {
+      const row = document.createElement("div"); row.className = "inbox-item";
+      const info = document.createElement("div");
+      info.innerHTML = `<strong>${safeText(item.title)}</strong><div class="meta">${safeText(item.city)} · ${formatPrice(item.price)}</div>`;
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "chat-btn"; btn.textContent = "Abrir chat";
+      btn.onclick = () => {
+        closeInbox();
+        const found = allAds.find(a => adKey(a) === item.id) || { id: item.id, title: item.title, city: item.city, price: item.price };
+        openChat(found);
+      };
+      row.append(info, btn); body.appendChild(row);
+    });
+  }
+  $("inboxModal").classList.add("open"); syncBodyScroll();
+}
+
+function openChat(ad) {
+  activeChatAd = ad;
+  saveRecentChat(ad);
+  renderedMsgIds.clear();
+  $("chatTitle").textContent = "✉️ " + safeText(ad.title);
+  $("chatSender").value = localStorage.getItem("ta_chat_name") || "";
+  $("chatModal").classList.add("open");
+  syncBodyScroll();
+  loadChatMessages();
+  subscribeChat();
+}
+
+function closeChat() {
+  $("chatModal").classList.remove("open");
+  syncBodyScroll();
+  if (chatChannel && db) { db.removeChannel(chatChannel); chatChannel = null; }
+  activeChatAd = null;
+}
+
+function appendMessage(msg) {
+  if (msg.id && renderedMsgIds.has(msg.id)) return;
+  if (msg.id) renderedMsgIds.add(msg.id);
+
+  const box = $("chatMessages");
+  const empty = box.querySelector(".hint");
+  if (empty) empty.remove();
+
+  const myName = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").toLowerCase();
+  const isMe = myName && safeText(msg.sender_name).toLowerCase() === myName;
+
+  const item = document.createElement("div"); item.className = "msg" + (isMe ? " me" : "");
+  const meta = document.createElement("div"); meta.className = "msg-meta";
+  const time = msg.created_at ? new Date(msg.created_at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
+  meta.textContent = safeText(msg.sender_name) + (time ? " · " + time : "");
+  const text = document.createElement("div"); text.textContent = safeText(msg.body);
+
+  item.append(meta, text); box.appendChild(item); box.scrollTop = box.scrollHeight;
+}
+
+async function loadChatMessages() {
+  if (!db || !activeChatAd) return;
+  const box = $("chatMessages"); box.replaceChildren();
+  const { data, error } = await db
+    .from("messages")
+    .select("*")
+    .eq("ad_id", adKey(activeChatAd))
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    const err = document.createElement("div"); err.className = "hint";
+    err.textContent = "Error al cargar el chat: " + error.message; box.appendChild(err); return;
+  }
+  if (!data || !data.length) {
+    const empty = document.createElement("div"); empty.className = "hint";
+    empty.textContent = "Aún no hay mensajes. ¡Escribe el primero!"; box.appendChild(empty); return;
+  }
+  data.forEach(appendMessage);
+}
+
+function subscribeChat() {
+  if (!db || !activeChatAd) return;
+  if (chatChannel) db.removeChannel(chatChannel);
+  const key = adKey(activeChatAd);
+  chatChannel = db
+    .channel("chat-" + key)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "ad_id=eq." + key },
+      payload => appendMessage(payload.new))
+    .subscribe();
+}
+
+$("chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!db || !activeChatAd) return;
+  const sender = $("chatSender").value.trim() || "Comprador";
+  const body = $("chatInput").value.trim();
+  if (!body) return;
+  localStorage.setItem("ta_chat_name", sender);
+  $("chatInput").value = "";
+
+  const { data, error } = await db
+    .from("messages")
+    .insert([{ ad_id: adKey(activeChatAd), sender_name: sender, body }])
+    .select()
+    .single();
+
+  if (error) { alert("No se pudo enviar el mensaje: " + error.message); return; }
+  if (data) appendMessage(data);
+});
 
 $("filters").addEventListener("click", e => {
   const btn = e.target.closest("button[data-category]"); if (!btn) return;
@@ -505,6 +718,8 @@ $("adForm").addEventListener("submit", async e => {
   if (!db) { setModalStatus("No hay conexión con Supabase.", true); return; }
   const price = Number($("price").value);
   if (!Number.isFinite(price) || price < 0) { setModalStatus("Introduce un precio válido.", true); return; }
+  const phoneInput = $("phone").value.trim();
+  if (!cleanPhone(phoneInput)) { setModalStatus("Introduce un número de teléfono válido.", true); return; }
   const problem = validateFiles(selectedFiles);
   if (problem) { setModalStatus(problem, true); return; }
   const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Publicando...";
@@ -518,7 +733,7 @@ $("adForm").addEventListener("submit", async e => {
       price,
       city: $("city").value.trim(),
       category: $("category").value,
-      phone: $("phone").value.trim() || null,
+      phone: phoneInput,
       image_url: mediaUrls[0] || null,
       image_urls: mediaUrls
     };
