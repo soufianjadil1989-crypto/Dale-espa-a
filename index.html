@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TusAnuncios España</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#202b3c}
+header{background:#173c68;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0;color:#dce8f7}
+main{max-width:1000px;margin:20px auto;padding:12px}
+.panel{background:white;padding:18px;border-radius:14px;margin-bottom:20px;box-shadow:0 3px 14px #0000000c}
+h2{margin-top:0;color:#173c68}
+input,select,textarea,button{width:100%;padding:13px;margin:7px 0;border:1px solid #d5dce5;border-radius:8px;font-size:15px}
+textarea{min-height:90px}
+button{background:#1769aa;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ads{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.ad{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0001}
+.ad img{width:100%;height:175px;object-fit:cover;background:#eee}
+.adinfo{padding:13px}
+.price{font-size:21px;color:#087c54;font-weight:bold}
+.city{color:#65758a;font-size:13px}
+.adinfo h3{margin:8px 0}
+.small{font-size:13px;color:#65758a}
+#status{padding:10px;color:#173c68}
+footer{text-align:center;padding:25px;color:#65758a}
+@media(max-width:500px){.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🇪🇸 TusAnuncios</h1>
+<p>Compra y vende en toda España</p>
+</header>
+<main>
+<section class="panel">
+<h2>Publicar anuncio</h2>
+<form id="adForm">
+<input id="title" placeholder="Título del anuncio" required maxlength="100">
+<textarea id="description" placeholder="Descripción del producto"></textarea>
+<input id="price" type="number" min="0" step="0.01" placeholder="Precio en €" required>
+<select id="category" required>
+<option value="">Selecciona categoría</option>
+<option>Motor</option><option>Vivienda</option><option>Electrónica</option>
+<option>Hogar</option><option>Moda</option><option>Deporte</option>
+<option>Empleo</option><option>Servicios</option><option>Animales</option><option>Otros</option>
+</select>
+<input id="city" placeholder="Ciudad o municipio" required>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<button id="publish" type="submit">Publicar anuncio</button>
+</form>
+<p id="status"></p>
+</section>
+<section class="panel">
+<h2>Buscar anuncios</h2>
+<input id="search" placeholder="¿Qué estás buscando?">
+<div class="filters">
+<select id="filterCategory">
+<option value="">Todas las categorías</option>
+<option>Motor</option><option>Vivienda</option><option>Electrónica</option>
+<option>Hogar</option><option>Moda</option><option>Deporte</option>
+<option>Empleo</option><option>Servicios</option><option>Animales</option><option>Otros</option>
+</select>
+<input id="filterCity" placeholder="Filtrar por ciudad">
+</div>
+</section>
+<h2>Últimos anuncios</h2>
+<div id="ads"></div>
+<p id="empty" class="small"></p>
+</main>
+<footer>© 2026 TusAnuncios España</footer>
+<script>
+const SUPABASE_URL = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
+const SUPABASE_KEY = "sb_secret_w-qdw0FpObORAVsPnC8-Eg_MZbS81sb";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const form = document.getElementById("adForm");
+const statusBox = document.getElementById("status");
+const adsBox = document.getElementById("ads");
+const emptyBox = document.getElementById("empty");
+let allAds = [];
+
+function showStatus(message){statusBox.textContent=message;}
+
+async function loadAds(){
+  emptyBox.textContent="Cargando anuncios...";
+  const {data,error}=await db.from("ads").select("*").order("created_at",{ascending:false});
+  if(error){emptyBox.textContent="Error cargando anuncios: "+error.message;return;}
+  allAds=data||[];
+  renderAds();
+}
+
+function renderAds(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const cat=document.getElementById("filterCategory").value;
+  const city=document.getElementById("filterCity").value.toLowerCase();
+  const results=allAds.filter(ad=>
+    (ad.title||"").toLowerCase().includes(q) &&
+    (!cat||ad.category===cat) &&
+    (ad.city||"").toLowerCase().includes(city)
+  );
+  adsBox.replaceChildren();
+  emptyBox.textContent=results.length?"":"No se encontraron anuncios.";
+  results.forEach(ad=>{
+    const card=document.createElement("article");card.className="ad";
+    if(ad.image_url){
+      const img=document.createElement("img");img.src=ad.image_url;
+      img.alt=ad.title||"Anuncio";img.loading="lazy";card.appendChild(img);
+    }
+    const info=document.createElement("div");info.className="adinfo";
+    const title=document.createElement("h3");title.textContent=ad.title;
+    const price=document.createElement("div");price.className="price";
+    price.textContent=Number(ad.price).toLocaleString("es-ES")+" €";
+    const cityEl=document.createElement("p");cityEl.className="city";
+    cityEl.textContent="📍 "+(ad.city||"");
+    const category=document.createElement("p");category.className="small";
+    category.textContent=ad.category||"";
+    const desc=document.createElement("p");desc.textContent=ad.description||"";
+    const fav=document.createElement("button");const key="fav_"+ad.id;
+    fav.textContent=localStorage.getItem(key)?"❤️ Favorito":"♡ Favorito";
+    fav.onclick=()=>{
+      if(localStorage.getItem(key)){localStorage.removeItem(key);fav.textContent="♡ Favorito";}
+      else{localStorage.setItem(key,"1");fav.textContent="❤️ Favorito";}
+    };
+    info.append(title,price,cityEl,category,desc,fav);card.appendChild(info);adsBox.appendChild(card);
+  });
+}
+
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const publish=document.getElementById("publish");publish.disabled=true;
+  showStatus("Publicando anuncio...");
+  try{
+    let imageUrl=null;
+    const file=document.getElementById("photo").files[0];
+    if(file){
+      if(file.size>5*1024*1024)throw new Error("La imagen debe pesar menos de 5 MB.");
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Formato de imagen no permitido.");
+      const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+      const filePath=crypto.randomUUID()+"."+ext;
+      const {error:uploadError}=await db.storage.from("ad-images").upload(filePath,file,{contentType:file.type});
+      if(uploadError)throw uploadError;
+      const {data}=db.storage.from("ad-images").getPublicUrl(filePath);
+      imageUrl=data.publicUrl;
+    }
+    const ad={
+      title:document.getElementById("title").value.trim(),
+      description:document.getElementById("description").value.trim(),
+      price:Number(document.getElementById("price").value),
+      city:document.getElementById("city").value.trim(),
+      category:document.getElementById("category").value,
+      image_url:imageUrl
+    };
+    const {error}=await db.from("ads").insert([ad]);
+    if(error)throw error;
+    form.reset();showStatus("¡Anuncio publicado correctamente!");await loadAds();
+  }catch(error){showStatus("Error: "+error.message);}
+  finally{publish.disabled=false;}
+});
+["search","filterCategory","filterCity"].forEach(id=>{
+  document.getElementById(id).addEventListener("input",renderAds);
+  document.getElementById(id).addEventListener("change",renderAds);
+});
+loadAds();
+</script>
+</body>
+</html>
