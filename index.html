@@ -115,7 +115,7 @@ textarea{min-height:105px;resize:vertical}
   <div class="topbar">
     <div class="brand">Tus<span>Anuncios</span></div>
     <div class="nav-actions">
-      <button class="ghost" type="button" onclick="openInbox()">💬 Mis chats</button>
+      <button class="ghost" id="inboxNavBtn" type="button" onclick="openInbox()">💬 Mis chats</button>
       <button class="publish" type="button" onclick="openForm()">＋ Publicar anuncio</button>
     </div>
   </div>
@@ -284,7 +284,7 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 
 let db = null, allAds = [], selectedCategory = "Todos", selectedFiles = [];
 let viewerMedia = [], viewerIndex = 0;
-let activeChatAd = null, chatChannel = null;
+let activeChatAd = null, chatChannel = null, unreadCount = 0;
 const renderedMsgIds = new Set();
 
 const $ = id => document.getElementById(id);
@@ -525,42 +525,136 @@ function openDetail(ad) {
   $("detailModal").classList.add("open"); syncBodyScroll();
 }
 
-/* CHAT INTERNO + MIS CHATS */
-function saveRecentChat(ad) {
-  const list = JSON.parse(localStorage.getItem("ta_recent_chats") || "[]");
-  const id = adKey(ad);
-  const filtered = list.filter(x => x.id !== id);
-  filtered.unshift({ id, title: safeText(ad.title), city: safeText(ad.city), price: ad.price });
-  localStorage.setItem("ta_recent_chats", JSON.stringify(filtered.slice(0, 25)));
-}
-
-function openInbox() {
-  const list = JSON.parse(localStorage.getItem("ta_recent_chats") || "[]");
-  const body = $("inboxBody"); body.replaceChildren();
-  if (!list.length) {
-    const p = document.createElement("p"); p.className = "hint";
-    p.textContent = "Aún no has iniciado ningún chat. Abre un anuncio y pulsa «Chat interno».";
-    body.appendChild(p);
-  } else {
-    list.forEach(item => {
-      const row = document.createElement("div"); row.className = "inbox-item";
-      const info = document.createElement("div");
-      info.innerHTML = `<strong>${safeText(item.title)}</strong><div class="meta">${safeText(item.city)} · ${formatPrice(item.price)}</div>`;
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "chat-btn"; btn.textContent = "Abrir chat";
-      btn.onclick = () => {
-        closeInbox();
-        const found = allAds.find(a => adKey(a) === item.id) || { id: item.id, title: item.title, city: item.city, price: item.price };
-        openChat(found);
-      };
-      row.append(info, btn); body.appendChild(row);
-    });
+/* NOTIFICACIONES + CONTADOR */
+async function enableAlerts() {
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "default") {
+    await Notification.requestPermission().catch(() => {});
   }
-  $("inboxModal").classList.add("open"); syncBodyScroll();
 }
 
+function updateInboxBadge() {
+  const btn = $("inboxNavBtn");
+  if (!btn) return;
+  btn.textContent = unreadCount > 0 ? `💬 Mis chats (${unreadCount})` : "💬 Mis chats";
+}
+
+function bumpUnread(msg) {
+  const isCurrentChat = activeChatAd && String(msg.ad_id) === adKey(activeChatAd);
+  if (isCurrentChat && document.visibilityState === "visible") return;
+
+  unreadCount += 1;
+  updateInboxBadge();
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(`Mensaje nuevo · ${safeText(msg.sender_name)}`, {
+        body: safeText(msg.body)
+      });
+    } catch {}
+  }
+}
+
+function startGlobalMessageAlerts() {
+  if (!db) return;
+  db.channel("global-messages-alerts")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
+      bumpUnread(payload.new);
+      if (activeChatAd && String(payload.new.ad_id) === adKey(activeChatAd)) {
+        appendMessage(payload.new);
+      }
+    })
+    .subscribe();
+}
+
+/* MIS CHATS (DESDE SUPABASE, FUNCIONA EN CUALQUIER DISPOSITIVO) */
+async function openInbox() {
+  enableAlerts();
+  unreadCount = 0;
+  updateInboxBadge();
+
+  const body = $("inboxBody");
+  body.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "hint";
+  loading.textContent = "Cargando tus chats...";
+  body.appendChild(loading);
+  $("inboxModal").classList.add("open");
+  syncBodyScroll();
+
+  if (!db) {
+    loading.textContent = "No hay conexión con Supabase.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("messages")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  body.replaceChildren();
+
+  if (error) {
+    const err = document.createElement("p");
+    err.className = "hint";
+    err.textContent = "Error al cargar chats: " + error.message;
+    body.appendChild(err);
+    return;
+  }
+
+  const seen = new Set();
+  const threads = [];
+  (data || []).forEach(msg => {
+    const id = String(msg.ad_id);
+    if (!seen.has(id)) {
+      seen.add(id);
+      threads.push(msg);
+    }
+  });
+
+  if (!threads.length) {
+    const p = document.createElement("p");
+    p.className = "hint";
+    p.textContent = "Aún no hay mensajes en ningún anuncio.";
+    body.appendChild(p);
+    return;
+  }
+
+  threads.forEach(msg => {
+    const ad = allAds.find(a => adKey(a) === String(msg.ad_id)) || {
+      id: msg.ad_id,
+      title: "Anuncio",
+      city: "",
+      price: 0
+    };
+    const row = document.createElement("div");
+    row.className = "inbox-item";
+    const info = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = safeText(ad.title);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = `${safeText(msg.sender_name)}: ${safeText(msg.body)}`;
+    info.append(strong, meta);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chat-btn";
+    btn.textContent = "Abrir chat";
+    btn.onclick = () => {
+      closeInbox();
+      openChat(ad);
+    };
+    row.append(info, btn);
+    body.appendChild(row);
+  });
+}
+
+/* CHAT INTERNO */
 function openChat(ad) {
+  enableAlerts();
   activeChatAd = ad;
-  saveRecentChat(ad);
   renderedMsgIds.clear();
   $("chatTitle").textContent = "✉️ " + safeText(ad.title);
   $("chatSender").value = localStorage.getItem("ta_chat_name") || "";
@@ -631,6 +725,7 @@ function subscribeChat() {
 $("chatForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!db || !activeChatAd) return;
+  enableAlerts();
   const sender = $("chatSender").value.trim() || "Comprador";
   const body = $("chatInput").value.trim();
   if (!body) return;
@@ -762,7 +857,10 @@ function closeViewer() { $("viewer").classList.remove("open"); const v = $("view
 $("viewer").addEventListener("click", e => { if (e.target === $("viewer")) closeViewer(); });
 
 initSupabase();
-if (db) loadAds();
+if (db) {
+  loadAds();
+  startGlobalMessageAlerts();
+}
 </script>
 </body>
 </html>
