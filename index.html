@@ -313,7 +313,6 @@ textarea{min-height:100px;resize:vertical}
 const SUPABASE_URL = "https://eutrcdacayemnowtbeon.supabase.co";
 const SUPABASE_KEY = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
 const STORAGE_BUCKET = "ad-images";
-const APK_RELEASE_URL = "https://github.com/tusanuncios/tusanuncios.github.io/releases/latest/download/TusAnuncios.apk";
 const MAX_IMAGES = 15, MAX_VIDEOS = 3;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 
@@ -355,16 +354,17 @@ async function installPWA() {
     if (res?.outcome === "accepted") {
       updateInstallButtonUI();
       setStatus("تم تثبيت التطبيق.");
-      return;
+    } else {
+      setStatus("تم إغلاق نافذة التثبيت.");
     }
-  }
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (isIOS) {
-    setStatus('في Safari: اضغط مشاركة (↑) ثم "إضافة إلى الشاشة الرئيسية".');
     return;
   }
-  window.open(APK_RELEASE_URL, "_blank", "noopener,noreferrer");
-  setStatus("تم فتح رابط تحميل ملف APK.");
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  setStatus(
+    isIOS
+      ? 'في Safari: اضغط مشاركة (↑) ثم "إضافة إلى الشاشة الرئيسية".'
+      : 'افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".'
+  );
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; updateInstallButtonUI(); });
 window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; updateInstallButtonUI(); setStatus("تم تثبيت التطبيق."); });
