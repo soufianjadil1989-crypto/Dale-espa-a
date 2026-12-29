@@ -337,18 +337,6 @@ function updateInstallButtonUI() {
     btn.classList.remove("is-installed");
   }
 }
-function triggerDirectDownload() {
-  const htmlContent = "<!doctype html>\n" + document.documentElement.outerHTML;
-  const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-  const blobUrl = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = blobUrl;
-  a.download = "TusAnuncios-Espana.html";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-}
 async function installPWA() {
   const btn = $("installAppBtn");
   if (isStandaloneMode()) {
@@ -368,13 +356,14 @@ async function installPWA() {
       setStatus("تم تثبيت التطبيق.");
       return;
     }
+    setStatus("تم إلغاء التثبيت.");
+    return;
   }
-  triggerDirectDownload();
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   setStatus(
     isIOS
-      ? 'تم تنزيل نسخة؛ وللتثبيت على الشاشة: Safari ← مشاركة (↑) ← "إضافة إلى الشاشة الرئيسية".'
-      : 'تم تنزيل نسخة؛ ويمكنك أيضاً التثبيت من قائمة المتصفح (⋮) ← "تثبيت التطبيق".'
+      ? 'في Safari: اضغط مشاركة (↑) ثم "إضافة إلى الشاشة الرئيسية".'
+      : 'التثبيت التلقائي غير جاهز؛ افتح قائمة المتصفح (⋮) واختر "تثبيت التطبيق".'
   );
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; updateInstallButtonUI(); });
