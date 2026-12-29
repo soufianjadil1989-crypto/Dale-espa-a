@@ -43,7 +43,6 @@ main{max-width:1180px;margin:auto;padding:22px 20px 50px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 14px}
 .section-head h2{margin:0;font-size:23px;letter-spacing:-.5px}
 
-/* الفئات كاملة بدون قطع */
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:2px 0 12px;overflow:visible}
 .filters button{white-space:nowrap;text-align:center;border:1px solid var(--line);background:#fff;color:#52635d;border-radius:999px;padding:10px 14px;font-weight:700}
 .filters button.active{background:var(--green);border-color:var(--green);color:#fff}
@@ -314,11 +313,27 @@ let db = null, allAds = [], selectedCategory = "Todos", selectedFiles = [];
 let viewerMedia = [], viewerIndex = 0;
 let activeChatAd = null, chatChannel = null, unreadCount = 0;
 let alertAudioCtx = null, deferredInstallPrompt = null;
+let lastSeenMessageId = Number(localStorage.getItem("ta_last_msg_id") || 0);
+let alertsPollTimer = null, globalAlertsChannel = null;
 const baseTitle = document.title;
 const renderedMsgIds = new Set();
+const notifiedMsgIds = new Set();
 
 const $ = id => document.getElementById(id);
 const statusBox = $("status"), modalStatus = $("modalStatus");
+
+function getMyChatId() {
+  let id = localStorage.getItem("ta_client_id");
+  if (!id) {
+    id = "u-" + (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + "-" + Math.random().toString(16).slice(2)));
+    localStorage.setItem("ta_client_id", id);
+  }
+  return id;
+}
+
+function getMyChatName() {
+  return ($("chatSender")?.value || localStorage.getItem("ta_chat_name") || "").trim().toLowerCase();
+}
 
 function isStandaloneMode() {
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -709,54 +724,140 @@ function updateInboxBadge() {
 }
 
 function isMyMessage(msg) {
-  const myName = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").trim().toLowerCase();
-  return Boolean(myName && safeText(msg.sender_name).trim().toLowerCase() === myName);
+  if (!msg) return false;
+  if (msg.sender_id && msg.sender_id === getMyChatId()) return true;
+  const sender = safeText(msg.sender_name).trim().toLowerCase();
+  const myName = getMyChatName();
+  return Boolean(myName && sender && sender === myName);
 }
 
-function bumpUnread(msg) {
-  if (!msg || isMyMessage(msg)) return;
-  const isCurrentChat = activeChatAd && String(msg.ad_id) === adKey(activeChatAd);
-  if (isCurrentChat && document.visibilityState === "visible") return;
+async function showSystemNotification(msg) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const title = "Nuevo mensaje · " + (safeText(msg.sender_name) || "Usuario");
+  const body = safeText(msg.body) || "Tienes un mensaje nuevo";
+  const tag = "ta-msg-" + String(msg.id ?? Date.now());
+
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg && typeof reg.showNotification === "function") {
+      await reg.showNotification(title, {
+        body,
+        icon: "./1798547922186.png",
+        badge: "./1798547922186.png",
+        tag,
+        renotify: true,
+        vibrate: [180, 80, 180],
+        data: { adId: String(msg.ad_id || "") }
+      });
+      return;
+    }
+  } catch {}
+
+  try {
+    const n = new Notification(title, { body, icon: "./1798547922186.png", tag });
+    n.onclick = () => {
+      window.focus();
+      const ad = allAds.find(a => adKey(a) === String(msg.ad_id));
+      if (ad) openChat(ad);
+      n.close();
+    };
+  } catch {}
+}
+
+function handleIncomingMessage(msg, { fromRealtime = false } = {}) {
+  if (!msg) return;
+  const numericId = Number(msg.id);
+  if (Number.isFinite(numericId) && numericId > lastSeenMessageId) {
+    lastSeenMessageId = numericId;
+    localStorage.setItem("ta_last_msg_id", String(lastSeenMessageId));
+  }
+
+  const dedupKey = msg.id != null ? String(msg.id) : `${msg.ad_id}|${msg.sender_name}|${msg.created_at}|${msg.body}`;
+  if (notifiedMsgIds.has(dedupKey)) return;
+  notifiedMsgIds.add(dedupKey);
+
+  const isCurrentChatOpen =
+    activeChatAd &&
+    String(msg.ad_id) === adKey(activeChatAd) &&
+    $("chatModal")?.classList.contains("open") &&
+    document.visibilityState === "visible";
+
+  if (isCurrentChatOpen) {
+    appendMessage(msg);
+    return;
+  }
+
+  if (isMyMessage(msg)) return;
 
   unreadCount += 1;
   updateInboxBadge();
   playBeep();
-
-  if ("Notification" in window && Notification.permission === "granted") {
-    try {
-      new Notification(`Mensaje nuevo · ${safeText(msg.sender_name)}`, {
-        body: safeText(msg.body),
-        icon: "./1798547922186.png",
-        tag: "msg-" + String(msg.ad_id)
-      });
-    } catch {}
+  showSystemNotification(msg);
+  if (fromRealtime) {
+    setStatus("💬 Nuevo mensaje de " + (safeText(msg.sender_name) || "usuario") + ".");
   }
+}
+
+async function pollNewMessages() {
+  if (!db) return;
+  try {
+    let q = db.from("messages").select("*").order("id", { ascending: true }).limit(30);
+    if (lastSeenMessageId > 0) q = q.gt("id", lastSeenMessageId);
+    const { data, error } = await q;
+    if (error || !Array.isArray(data) || !data.length) return;
+    data.forEach(msg => handleIncomingMessage(msg, { fromRealtime: false }));
+  } catch {}
+}
+
+async function syncInitialLastMessageId() {
+  if (!db) return;
+  try {
+    const { data } = await db.from("messages").select("id").order("id", { ascending: false }).limit(1);
+    const latest = Number(data?.[0]?.id || 0);
+    if (latest > lastSeenMessageId) {
+      lastSeenMessageId = latest;
+      localStorage.setItem("ta_last_msg_id", String(lastSeenMessageId));
+    }
+  } catch {}
 }
 
 function startGlobalMessageAlerts() {
   if (!db) return;
-  db.channel("global-messages-alerts")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
-      const msg = payload.new;
-      if (!msg) return;
-      bumpUnread(msg);
-      if (activeChatAd && String(msg.ad_id) === adKey(activeChatAd)) {
-        appendMessage(msg);
-      }
-    })
-    .subscribe((status) => {
-      if (status === "SUBSCRIBED") {
-        setStatus("Alertas en tiempo real activas.");
-      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-        setStatus("Error Realtime (" + status + "): revisa supabase_realtime en messages.", true);
-      }
-    });
+  if (globalAlertsChannel) {
+    db.removeChannel(globalAlertsChannel);
+    globalAlertsChannel = null;
+  }
+
+  syncInitialLastMessageId().then(() => {
+    globalAlertsChannel = db
+      .channel("global-messages-alerts")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
+        handleIncomingMessage(payload.new, { fromRealtime: true });
+      })
+      .subscribe(status => {
+        if (status === "SUBSCRIBED") {
+          setStatus("Alertas en tiempo real activas.");
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          setStatus("Error Realtime (" + status + "): usando comprobación automática.", true);
+        }
+      });
+
+    if (alertsPollTimer) clearInterval(alertsPollTimer);
+    alertsPollTimer = setInterval(pollNewMessages, 5000);
+  });
 }
+
+document.addEventListener("pointerdown", () => {
+  if ("Notification" in window && Notification.permission === "default") {
+    enableAlerts();
+  }
+}, { once: true });
 
 async function openInbox() {
   enableAlerts();
   unreadCount = 0;
   updateInboxBadge();
+  syncInitialLastMessageId();
 
   const body = $("inboxBody");
   body.replaceChildren();
@@ -863,8 +964,7 @@ function appendMessage(msg) {
   const empty = box.querySelector(".hint");
   if (empty) empty.remove();
 
-  const myName = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").toLowerCase();
-  const isMe = myName && safeText(msg.sender_name).toLowerCase() === myName;
+  const isMe = isMyMessage(msg);
 
   const item = document.createElement("div"); item.className = "msg" + (isMe ? " me" : "");
   const meta = document.createElement("div"); meta.className = "msg-meta";
@@ -902,7 +1002,7 @@ function subscribeChat() {
   chatChannel = db
     .channel("chat-" + key)
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "ad_id=eq." + key },
-      payload => appendMessage(payload.new))
+      payload => handleIncomingMessage(payload.new, { fromRealtime: true }))
     .subscribe();
 }
 
@@ -916,11 +1016,16 @@ $("chatForm").addEventListener("submit", async e => {
   localStorage.setItem("ta_chat_name", sender);
   $("chatInput").value = "";
 
-  const { data, error } = await db
+  const payload = { ad_id: adKey(activeChatAd), sender_name: sender, body };
+  let { data, error } = await db
     .from("messages")
-    .insert([{ ad_id: adKey(activeChatAd), sender_name: sender, body }])
+    .insert([{ ...payload, sender_id: getMyChatId() }])
     .select()
     .single();
+
+  if (error && /sender_id/i.test(error.message)) {
+    ({ data, error } = await db.from("messages").insert([payload]).select().single());
+  }
 
   if (error) { alert("No se pudo enviar el mensaje: " + error.message); return; }
   if (data) appendMessage(data);
