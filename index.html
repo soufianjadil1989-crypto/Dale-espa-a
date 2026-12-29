@@ -40,9 +40,12 @@ main{max-width:1180px;margin:auto;padding:22px 20px 50px}
 .trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;color:#577168;font-size:13px;font-weight:650}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 14px}
 .section-head h2{margin:0;font-size:23px;letter-spacing:-.5px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:2px 0 12px}
+
+/* الفئات كاملة بدون قطع */
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:2px 0 12px;overflow:visible}
 .filters button{white-space:nowrap;text-align:center;border:1px solid var(--line);background:#fff;color:#52635d;border-radius:999px;padding:10px 14px;font-weight:700}
 .filters button.active{background:var(--green);border-color:var(--green);color:#fff}
+
 .tools{display:flex;align-items:center;gap:10px}.tools select{width:auto;min-width:170px;padding:10px 12px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .card{background:#fff;border:1px solid #edf1ee;border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #153d3010;transition:transform .18s,box-shadow .18s;display:flex;flex-direction:column}
