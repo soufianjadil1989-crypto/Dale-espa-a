@@ -4,139 +4,131 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f70">
-<meta name="description" content="Compra y vende artículos cerca de ti en toda España.">
+<meta name="description" content="Compra y vende artículos y empleo cerca de ti en toda España.">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./1798547922186.png">
 <title>TusAnuncios España</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#087f70;--green-dark:#07594f;--mint:#e7f6f0;--ink:#172b27;--muted:#687a74;--bg:#f5f8f6;--line:#e4ece8;--gold:#f2b544;--danger:#b42318;--wa:#25D366;--purple:#6b46c1;--purple-soft:#efe9ff;--shadow:0 12px 35px rgba(16,54,43,.08)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+:root{
+  --green:#087f70;--green-dark:#07594f;--mint:#e7f6f0;--ink:#172b27;--muted:#687a74;
+  --bg:#f5f8f6;--line:#e4ece8;--gold:#f2b544;--danger:#b42318;--wa:#25D366;
+  --purple:#6b46c1;--purple-soft:#efe9ff;--shadow:0 12px 35px rgba(16,54,43,.08)
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
-header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topbar{max-width:1180px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--green-dark);white-space:nowrap}.brand span{color:var(--gold)}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar{max-width:1180px;margin:auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:900;letter-spacing:-1px;color:var(--green-dark);white-space:nowrap}.brand span{color:var(--gold)}
 .nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.publish,.primary,.ghost,.wa-btn,.call-btn,.chat-btn,.install-btn{border:0;border-radius:12px;padding:11px 15px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s,background .15s}
+.publish,.primary,.ghost,.wa-btn,.call-btn,.chat-btn,.install-btn{
+  border:0;border-radius:12px;padding:10px 14px;font-weight:800;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s,background .15s;white-space:nowrap
+}
 .publish:active,.primary:active,.ghost:active,.wa-btn:active,.call-btn:active,.chat-btn:active,.install-btn:active{transform:scale(.98)}
 .publish,.primary{background:var(--green);color:#fff;box-shadow:0 5px 14px #087f7025}
 .publish:hover,.primary:hover{background:var(--green-dark)}
-.install-btn{background:var(--mint);color:var(--green-dark);border:1px solid #bfe3d5}
-.install-btn:hover{background:#d7efe5}
-.wa-btn{background:var(--wa);color:#fff}
-.call-btn{background:#123d35;color:#fff}
-.chat-btn{background:var(--purple);color:#fff}
+.install-btn{background:#0b3b35;color:#fff}.install-btn:hover{background:#082c28}
+.install-btn.is-installed{background:var(--mint);color:var(--green-dark);border:1px solid #bfe3d5}
+.install-btn:disabled{opacity:.65;cursor:wait}
+.wa-btn{background:var(--wa);color:#fff}.call-btn{background:#123d35;color:#fff}.chat-btn{background:var(--purple);color:#fff}
 .ghost{background:#eff4f1;color:var(--ink)}
-.search-wrap{max-width:1180px;margin:auto;padding:0 20px 14px}
-.searchbar{display:flex;gap:9px;flex-wrap:wrap}
-.searchbar input[type="search"]{flex:2;min-width:200px}
-.searchbar input[list="cities"]{flex:1;min-width:160px}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:13px 14px;color:var(--ink);outline:none}
+.search-wrap{max-width:1180px;margin:auto;padding:0 18px 12px}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap}
+.searchbar input[type="search"]{flex:2;min-width:200px}.searchbar input[list="cities"]{flex:1;min-width:160px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:12px 14px;color:var(--ink);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #087f7018}
-main{max-width:1180px;margin:auto;padding:22px 20px 50px}
-.hero{position:relative;overflow:hidden;padding:38px 34px;border-radius:24px;background:linear-gradient(115deg,#d9f3e8,#f0faf5 68%,#fff5dc);box-shadow:var(--shadow)}
-.hero:after{content:"🇪🇸";position:absolute;right:5%;top:50%;transform:translateY(-50%);font-size:clamp(70px,12vw,130px);opacity:.85}
-.hero-content{position:relative;z-index:1;max-width:660px}
-.hero h1{font-size:clamp(27px,4vw,40px);line-height:1.12;letter-spacing:-1.3px;margin:0 0 12px;color:#123d35}
-.hero p{margin:0 0 20px;color:#536d64;line-height:1.65;font-size:16px}
-.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;color:#577168;font-size:13px;font-weight:650}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 14px}
-.section-head h2{margin:0;font-size:23px;letter-spacing:-.5px}
-
-/* الفئات كاملة بدون قطع */
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:2px 0 12px;overflow:visible}
-.filters button{white-space:nowrap;text-align:center;border:1px solid var(--line);background:#fff;color:#52635d;border-radius:999px;padding:10px 14px;font-weight:700}
+main{max-width:1180px;margin:auto;padding:20px 18px 48px}
+.hero{position:relative;overflow:hidden;padding:34px 30px;border-radius:24px;background:linear-gradient(115deg,#d9f3e8,#f0faf5 68%,#fff5dc);box-shadow:var(--shadow)}
+.hero:after{content:"🇪🇸";position:absolute;right:5%;top:50%;transform:translateY(-50%);font-size:clamp(70px,12vw,125px);opacity:.85}
+.hero-content{position:relative;z-index:1;max-width:650px}
+.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.12;letter-spacing:-1.2px;margin:0 0 10px;color:#123d35}
+.hero p{margin:0 0 18px;color:#536d64;line-height:1.6;font-size:15px}
+.trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;color:#577168;font-size:13px;font-weight:650}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 12px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:22px;letter-spacing:-.5px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:2px 0 10px}
+.filters button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:#52635d;border-radius:999px;padding:9px 13px;font-weight:700}
 .filters button.active{background:var(--green);border-color:var(--green);color:#fff}
-
-.tools{display:flex;align-items:center;gap:10px}.tools select{width:auto;min-width:170px;padding:10px 12px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.job-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.tag{display:inline-block;padding:4px 9px;border-radius:30px;background:var(--mint);color:var(--green-dark);font-size:11px;font-weight:750;align-self:flex-start}
+.job-badge{display:inline-block;padding:4px 9px;border-radius:30px;font-size:11px;font-weight:800}
+.job-oferta{background:#dcfce7;color:#166534}.job-demanda{background:#efe9ff;color:#5b21b6}.job-contract{background:#fef3c7;color:#92400e}
+.tools select{min-width:170px;padding:10px 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 .card{background:#fff;border:1px solid #edf1ee;border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #153d3010;transition:transform .18s,box-shadow .18s;display:flex;flex-direction:column}
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.photo{height:190px;background:linear-gradient(135deg,#edf4f0,#e4eee9);position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.photo{height:185px;background:linear-gradient(135deg,#edf4f0,#e4eee9);position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 .photo img,.photo video{width:100%;height:100%;object-fit:cover}
-.photo-count{position:absolute;right:9px;bottom:9px;background:#102b25c9;color:#fff;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:700}
-.no-photo{font-size:42px;opacity:.5}
-.info{padding:14px;display:flex;flex-direction:column;flex:1}
-.price{font-size:21px;font-weight:900;color:var(--green);letter-spacing:-.4px}
-.name{font-weight:750;margin:7px 0 8px;line-height:1.35;min-height:40px;cursor:pointer}
+.photo-count{position:absolute;right:9px;bottom:9px;background:#102b25c9;color:#fff;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700}
+.no-photo{font-size:40px;opacity:.5}
+.info{padding:13px;display:flex;flex-direction:column;flex:1}
+.price{font-size:20px;font-weight:900;color:var(--green)}
+.name{font-weight:750;margin:6px 0 7px;line-height:1.35;min-height:38px;cursor:pointer}
 .name:hover{color:var(--green-dark);text-decoration:underline}
 .meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:12px}
 .phone-line{margin-top:8px;font-size:12px;font-weight:800;color:#123d35;background:#f3f8f5;border:1px solid var(--line);border-radius:9px;padding:6px 9px}
-.tag{display:inline-block;margin:10px 0 0;padding:5px 9px;border-radius:30px;background:var(--mint);color:var(--green-dark);font-size:11px;font-weight:750;align-self:flex-start}
-.description{font-size:13px;color:#667770;line-height:1.45;margin:9px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.description{font-size:13px;color:#667770;line-height:1.45;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-actions{margin-top:auto;padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .card-actions .wa-btn,.card-actions .call-btn,.card-actions .chat-btn{padding:9px 8px;font-size:12px}
 .card-actions .chat-btn{grid-column:1 / -1}
 .contact-box{margin-top:14px;padding:14px 16px;border-radius:16px;background:#f4faf7;border:1px solid #d5e7df;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.contact-box strong{font-size:15px;color:#123d35}
-.chat-box{display:flex;flex-direction:column;height:420px}
+.chat-box{display:flex;flex-direction:column;height:400px}
 .chat-messages{flex:1;overflow-y:auto;background:#f5f8f6;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.4;background:#fff;border:1px solid var(--line);align-self:flex-start}
+.msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:14px;background:#fff;border:1px solid var(--line);align-self:flex-start}
 .msg.me{background:var(--purple-soft);border-color:#d5c6ff;align-self:flex-end}
 .msg-meta{font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:700}
 .chat-form{display:flex;gap:8px}.chat-form input{flex:1}
 .inbox-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fafcfb;margin-bottom:8px}
-.empty{background:#fff;border:1px dashed #cbdcd3;border-radius:18px;text-align:center;padding:45px 15px;color:var(--muted)}
-.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:7px}
-.status{margin:12px 0;color:var(--green-dark);font-size:14px;min-height:20px}
+.empty{background:#fff;border:1px dashed #cbdcd3;border-radius:18px;text-align:center;padding:42px 15px;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.status{margin:10px 0;color:var(--green-dark);font-size:13px;min-height:18px;font-weight:650}
 .modal-status{margin:10px 0 0;font-size:13px;font-weight:600;min-height:18px}
-footer{background:#123d35;color:#d9e8e1;text-align:center;padding:28px 18px}footer .brand{color:#fff}footer p{font-size:13px;color:#b8cec4;margin:8px 0}
+footer{background:#123d35;color:#d9e8e1;text-align:center;padding:26px 18px}footer .brand{color:#fff}footer p{font-size:13px;color:#b8cec4;margin:8px 0}
 .modal{display:none;position:fixed;inset:0;z-index:30;background:#071c18a8;padding:18px;overflow:auto}.modal.open{display:block}
-.modalbox{max-width:620px;margin:25px auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0003}
-.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}.modalhead h2{margin:0;font-size:22px}
-.close{border:0;background:#eff4f1;border-radius:10px;padding:7px 12px;font-size:23px;color:#52635d;line-height:1}
-.group{margin:13px 0}.group label.field-label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}
-textarea{min-height:105px;resize:vertical}
-.upload{display:block;border:2px dashed #b8d7ca;border-radius:13px;padding:18px;text-align:center;color:var(--green-dark);background:#f8fcfa;cursor:pointer}.upload input{display:none}
+.modalbox{max-width:620px;margin:24px auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0003}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px}.modalhead h2{margin:0;font-size:21px}
+.close{border:0;background:#eff4f1;border-radius:10px;padding:6px 12px;font-size:22px;color:#52635d}
+.group{margin:12px 0}.group label.field-label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+textarea{min-height:100px;resize:vertical}
+.upload{display:block;border:2px dashed #b8d7ca;border-radius:13px;padding:16px;text-align:center;color:var(--green-dark);background:#f8fcfa}.upload input{display:none}
 #preview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
 .preview-item{position:relative;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#edf4f0}
 .preview-item img,.preview-item video{width:100%;height:100%;object-fit:cover}
-.remove-photo{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:24px;height:24px;background:var(--danger);color:#fff;font-weight:900;padding:0}
-.hint{font-size:12px;color:var(--muted);margin:7px 0 0}.submit{width:100%;margin-top:8px}.submit:disabled{opacity:.6;cursor:wait}
-
-#detailModal{padding:0}
-#detailModal.open{display:flex;align-items:stretch;justify-content:center}
-#detailModal .modalbox{width:100%;max-width:980px;min-height:100dvh;margin:0;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
-#detailModal .modalhead{position:sticky;top:0;z-index:5;background:#fff;margin:0;padding:16px 22px;border-bottom:1px solid var(--line)}
-#detailBody{flex:1;overflow-y:auto;padding:20px 22px 104px}
-.detail-hero-media{position:relative;border-radius:18px;overflow:hidden;background:#102520;aspect-ratio:16/10;max-height:460px;width:100%;display:grid;place-items:center}
+.remove-photo{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:22px;height:22px;background:var(--danger);color:#fff;font-weight:900;padding:0}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}.submit{width:100%;margin-top:8px}.submit:disabled{opacity:.6;cursor:wait}
+#detailModal{padding:0}#detailModal.open{display:flex;justify-content:center}
+#detailModal .modalbox{width:100%;max-width:960px;min-height:100dvh;margin:0;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+#detailModal .modalhead{position:sticky;top:0;z-index:5;background:#fff;margin:0;padding:15px 20px;border-bottom:1px solid var(--line)}
+#detailBody{flex:1;overflow-y:auto;padding:18px 20px 100px}
+.detail-hero-media{border-radius:18px;overflow:hidden;background:#102520;aspect-ratio:16/10;max-height:440px;width:100%;display:grid;place-items:center}
 .detail-hero-media img,.detail-hero-media video{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
-.detail-thumbs{display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px}
-.detail-thumb{width:86px;height:66px;border-radius:11px;overflow:hidden;flex:0 0 auto;border:2px solid transparent;cursor:pointer;opacity:.75;background:#edf4f0}
+.detail-thumbs{display:flex;gap:10px;overflow-x:auto;padding:10px 0 4px}
+.detail-thumb{width:84px;height:64px;border-radius:11px;overflow:hidden;flex:0 0 auto;border:2px solid transparent;opacity:.75}
 .detail-thumb.active{border-color:var(--green);opacity:1}
 .detail-thumb img,.detail-thumb video{width:100%;height:100%;object-fit:cover}
-.detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:16px 18px;border-radius:18px;background:#f4faf7;border:1px solid #d5e7df}
-.detail-price{font-size:30px;font-weight:900;color:var(--green);letter-spacing:-.6px}
-.detail-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px}
-.spec-card{background:#fafcfb;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.detail-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:15px 18px;border-radius:18px;background:#f4faf7;border:1px solid #d5e7df}
+.detail-price{font-size:28px;font-weight:900;color:var(--green)}
+.detail-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.spec-card{background:#fafcfb;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
 .spec-card span{display:block;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
-.spec-card strong{display:block;margin-top:5px;font-size:14px;color:var(--ink)}
-.detail-desc-box{margin-top:14px;padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-.detail-desc{white-space:pre-line;line-height:1.7;color:#253a34;margin:8px 0 0;font-size:15px}
-.detail-sticky-bar{position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.detail-sticky-bar .chat-btn,.detail-sticky-bar .wa-btn,.detail-sticky-bar .call-btn{flex:1;min-width:140px;padding:13px 14px}
-
+.spec-card strong{display:block;margin-top:4px;font-size:14px}
+.detail-desc-box{margin-top:12px;padding:16px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.detail-desc{white-space:pre-line;line-height:1.65;margin:6px 0 0}
+.detail-sticky-bar{position:sticky;bottom:0;z-index:5;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap}
+.detail-sticky-bar .chat-btn,.detail-sticky-bar .wa-btn,.detail-sticky-bar .call-btn{flex:1;min-width:130px;padding:12px}
 .viewer{display:none;position:fixed;inset:0;z-index:50;background:#071c18ed;align-items:center;justify-content:center;padding:20px}.viewer.open{display:flex}
 .viewer img,.viewer video{max-width:95vw;max-height:85vh;object-fit:contain;border-radius:12px}
-.viewer-close{position:absolute;top:15px;right:18px;border:0;background:#fff;border-radius:50%;width:42px;height:42px;font-size:25px}
+.viewer-close{position:absolute;top:15px;right:18px;border:0;background:#fff;border-radius:50%;width:42px;height:42px;font-size:24px}
 .viewer-nav{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:44px;height:44px;background:#fff;font-size:24px}
 .viewer-prev{left:15px}.viewer-next{right:15px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:768px){
-  #detailModal{padding:20px}
-  #detailModal .modalbox{min-height:auto;max-height:92vh;border-radius:24px}
-}
+@media(min-width:768px){#detailModal{padding:20px}#detailModal .modalbox{min-height:auto;max-height:92vh;border-radius:24px}}
 @media(max-width:620px){
-  .topbar{padding:12px 14px}.brand{font-size:21px}.publish,.ghost,.install-btn{padding:10px 11px;font-size:12px}
-  .search-wrap{padding:0 14px 12px}.searchbar{gap:7px}.searchbar .primary{padding:10px 12px;width:100%}
-  main{padding:15px 14px 35px}.hero{padding:27px 20px;border-radius:19px}.hero:after{right:1%;font-size:70px;opacity:.35}
-  .hero-content{max-width:100%}.hero p{font-size:14px}.trust{gap:10px;font-size:11px}
-  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:140px}.info{padding:10px}
-  .price{font-size:18px}.name{font-size:14px;min-height:37px}.description{font-size:12px}
-  .section-head{align-items:flex-start;flex-direction:column}.tools,.tools select{width:100%}
-  .modalbox{padding:17px;margin:8px auto}#preview{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #detailBody{padding:14px 16px 96px}.detail-price{font-size:24px}
+  .topbar{padding:11px 12px}.brand{font-size:20px}.publish,.ghost,.install-btn{padding:9px 10px;font-size:12px}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .photo{height:135px}.info{padding:10px}.price{font-size:17px}.name{font-size:13px;min-height:35px}
 }
 </style>
 </head>
@@ -162,10 +154,10 @@ textarea{min-height:105px;resize:vertical}
 <main>
   <section class="hero">
     <div class="hero-content">
-      <h1>Compra y vende cerca de ti</h1>
-      <p>Encuentra buenas oportunidades, publica lo que ya no necesitas y conecta con personas de toda España.</p>
+      <h1>Compra, vende y busca empleo cerca de ti</h1>
+      <p>Encuentra buenas oportunidades, ofertas y demandas de empleo, y conecta con personas de toda España.</p>
       <button class="primary" type="button" onclick="openForm()">Publicar gratis ＋</button>
-      <div class="trust"><span>✓ Publicación sencilla</span><span>📍 Toda España</span><span>💚 Contacto directo</span></div>
+      <div class="trust"><span>✓ Publicación sencilla</span><span>📍 Toda España</span><span>💼 Ofertas y demandas</span></div>
     </div>
   </section>
 
@@ -183,6 +175,12 @@ textarea{min-height:105px;resize:vertical}
     <button data-category="Animales">🐾 Animales</button>
     <button data-category="Otros">📦 Otros</button>
   </nav>
+
+  <div id="jobSubFilters" class="filters" style="display:none;margin-top:4px">
+    <button type="button" class="active" data-job="all">Todo empleo</button>
+    <button type="button" data-job="oferta">📢 Ofertas (busco personal)</button>
+    <button type="button" data-job="demanda">🙋 Demandas (busco empleo)</button>
+  </div>
 
   <div class="section-head">
     <h2>Últimos anuncios</h2>
@@ -202,7 +200,7 @@ textarea{min-height:105px;resize:vertical}
 
 <footer>
   <div class="brand">Tus<span>Anuncios</span></div>
-  <p>Compra y vende en toda España.</p>
+  <p>Compra, vende y conecta en toda España.</p>
   <small>© 2026 TusAnuncios España</small>
 </footer>
 
@@ -213,7 +211,7 @@ textarea{min-height:105px;resize:vertical}
       <button class="close" type="button" onclick="closeForm()" aria-label="Cerrar">×</button>
     </div>
     <form id="adForm">
-      <div class="group"><label class="field-label" for="title">Título del anuncio *</label><input id="title" maxlength="100" required placeholder="Ej.: Bicicleta en buen estado"></div>
+      <div class="group"><label class="field-label" for="title">Título del anuncio *</label><input id="title" maxlength="100" required placeholder="Ej.: Camarero / Busco empleo de almacén"></div>
       <div class="group"><label class="field-label" for="category">Categoría *</label>
         <select id="category" required>
           <option value="">Selecciona una categoría</option>
@@ -222,7 +220,25 @@ textarea{min-height:105px;resize:vertical}
           <option>Animales</option><option>Otros</option>
         </select>
       </div>
-      <div class="group"><label class="field-label" for="price">Precio en euros *</label><input id="price" type="number" min="0" step="0.01" required placeholder="Ej.: 150"></div>
+      <div class="group" id="jobFields" style="display:none">
+        <label class="field-label" for="jobType">Tipo de empleo *</label>
+        <select id="jobType">
+          <option value="oferta">Oferta de empleo (busco personal)</option>
+          <option value="demanda">Demanda de empleo (busco trabajo)</option>
+        </select>
+        <div style="margin-top:10px">
+          <label class="field-label" for="contractType">Jornada / Contrato</label>
+          <select id="contractType">
+            <option value="">No especificado</option>
+            <option>Jornada completa</option>
+            <option>Media jornada</option>
+            <option>Temporal / Campaña</option>
+            <option>Por horas</option>
+            <option>Autónomo</option>
+          </select>
+        </div>
+      </div>
+      <div class="group"><label class="field-label" for="price">Precio / Salario en euros *</label><input id="price" type="number" min="0" step="0.01" required placeholder="Ej.: 150 o 1400"></div>
       <div class="group"><label class="field-label" for="city">Ciudad o municipio *</label>
         <input id="city" list="cities" required maxlength="80" placeholder="Escribe tu ciudad">
         <datalist id="cities">
@@ -230,28 +246,20 @@ textarea{min-height:105px;resize:vertical}
           <option>Málaga</option><option>Murcia</option><option>Alicante</option><option>Bilbao</option><option>Granada</option>
           <option>Córdoba</option><option>Valladolid</option><option>Cartagena</option><option>Almería</option><option>Elche</option>
           <option>Palma</option><option>Gijón</option><option>Oviedo</option><option>Vigo</option><option>A Coruña</option>
-          <option>Toledo</option><option>Salamanca</option><option>Girona</option><option>Tarragona</option><option>Cádiz</option>
-          <option>Huelva</option><option>Jaén</option><option>Albacete</option><option>Logroño</option><option>León</option>
-          <option>Burgos</option><option>Pamplona</option><option>San Sebastián</option><option>Santander</option>
-          <option>Las Palmas de Gran Canaria</option><option>Santa Cruz de Tenerife</option><option>Ceuta</option><option>Melilla</option>
         </datalist>
       </div>
+      <div class="group"><label class="field-label" for="phone">Teléfono / WhatsApp *</label><input id="phone" type="tel" required maxlength="20" placeholder="Ej.: +34 600123456"></div>
+      <div class="group"><label class="field-label" for="description">Descripción *</label><textarea id="description" maxlength="1500" required placeholder="Explica el estado, requisitos o experiencia..."></textarea></div>
       <div class="group">
-        <label class="field-label" for="phone">Teléfono / WhatsApp *</label>
-        <input id="phone" type="tel" required maxlength="20" placeholder="Ej.: +34 600123456 o 600123456">
-      </div>
-      <div class="group"><label class="field-label" for="description">Descripción *</label><textarea id="description" maxlength="1500" required placeholder="Explica el estado y los detalles del artículo..."></textarea></div>
-      <div class="group">
-        <label class="field-label" for="media">Fotos y vídeos del anuncio</label>
-        <label class="upload" for="media">📷 Toca aquí para elegir hasta 15 fotos y 3 vídeos
+        <label class="field-label" for="media">Fotos y vídeos</label>
+        <label class="upload" for="media">📷 Elegir hasta 15 fotos y 3 vídeos
           <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
         </label>
         <div id="preview"></div>
-        <p class="hint">Máximo 15 fotos y 3 vídeos. Fotos: 5 MB. Vídeos: 40 MB. Formatos JPG, PNG, WEBP, MP4, WEBM o MOV.</p>
+        <p class="hint">Fotos: máx. 5 MB · Vídeos: máx. 40 MB.</p>
       </div>
       <div id="modalStatus" class="modal-status" role="alert"></div>
       <button class="primary submit" id="publishBtn" type="submit">Publicar anuncio</button>
-      <p class="hint">El teléfono será visible para contacto por llamada y WhatsApp.</p>
     </form>
   </div>
 </div>
@@ -273,9 +281,7 @@ textarea{min-height:105px;resize:vertical}
       <h2 id="chatTitle">Chat del anuncio</h2>
       <button class="close" type="button" onclick="closeChat()" aria-label="Cerrar">×</button>
     </div>
-    <div class="group" style="margin-top:0">
-      <input id="chatSender" maxlength="40" placeholder="Tu nombre (ej.: Soufian)">
-    </div>
+    <div class="group" style="margin-top:0"><input id="chatSender" maxlength="40" placeholder="Tu nombre (ej.: Soufian)"></div>
     <div class="chat-box">
       <div id="chatMessages" class="chat-messages"></div>
       <form id="chatForm" class="chat-form">
@@ -310,89 +316,85 @@ const STORAGE_BUCKET = "ad-images";
 const MAX_IMAGES = 15, MAX_VIDEOS = 3;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024, MAX_VIDEO_SIZE = 40 * 1024 * 1024;
 
-let db = null, allAds = [], selectedCategory = "Todos", selectedFiles = [];
-let viewerMedia = [], viewerIndex = 0;
-let activeChatAd = null, chatChannel = null, unreadCount = 0;
+let db = null, allAds = [], selectedCategory = "Todos", selectedJobType = "all", selectedFiles = [];
+let viewerMedia = [], viewerIndex = 0, activeChatAd = null, chatChannel = null, unreadCount = 0;
 let alertAudioCtx = null, deferredInstallPrompt = null;
-const baseTitle = document.title;
-const renderedMsgIds = new Set();
-
+const baseTitle = document.title, renderedMsgIds = new Set();
 const $ = id => document.getElementById(id);
-const statusBox = $("status"), modalStatus = $("modalStatus");
 
 function isStandaloneMode() {
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 }
-
-function updateInstallButtonVisibility() {
+function updateInstallButtonUI() {
   const btn = $("installAppBtn");
   if (!btn) return;
-  btn.style.display = isStandaloneMode() ? "none" : "inline-flex";
+  if (isStandaloneMode()) {
+    btn.textContent = "✓ App instalada";
+    btn.classList.add("is-installed");
+    btn.disabled = false;
+  } else {
+    btn.textContent = "📲 Instalar app";
+    btn.classList.remove("is-installed");
+  }
 }
-
 async function installPWA() {
+  const btn = $("installAppBtn");
+  if (isStandaloneMode()) { updateInstallButtonUI(); return; }
   if (deferredInstallPrompt) {
+    btn.disabled = true;
     deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+    const res = await deferredInstallPrompt.userChoice.catch(() => null);
     deferredInstallPrompt = null;
-    if (outcome === "accepted") updateInstallButtonVisibility();
+    btn.disabled = false;
+    if (res?.outcome === "accepted") {
+      updateInstallButtonUI();
+      setStatus("Aplicación instalada.");
+    }
     return;
   }
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (isIOS) {
-    alert('En Safari: pulsa el botón Compartir (↑) y elige "Añadir a pantalla de inicio".');
-  } else {
-    alert('Si no aparece el cuadro automático, abre el menú del navegador (⋮) y elige "Instalar aplicación" o "Añadir a pantalla de inicio".');
+  if ("serviceWorker" in navigator) {
+    try { await navigator.serviceWorker.register("./sw.js"); } catch {}
   }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  setStatus(
+    isIOS
+      ? 'En Safari: pulsa Compartir (↑) y elige "Añadir a pantalla de inicio".'
+      : 'Si no se abre el cuadro automático, usa el menú del navegador (⋮) → "Instalar aplicación".'
+  );
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; updateInstallButtonUI(); });
+window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; updateInstallButtonUI(); setStatus("Aplicación instalada."); });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  updateInstallButtonVisibility();
-});
-
-window.addEventListener("appinstalled", () => {
-  deferredInstallPrompt = null;
-  updateInstallButtonVisibility();
-});
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
+function syncJobUI() {
+  const isEmpleoFilter = selectedCategory === "Empleo";
+  $("jobSubFilters").style.display = isEmpleoFilter ? "grid" : "none";
+  if (!isEmpleoFilter) {
+    selectedJobType = "all";
+    $("jobSubFilters").querySelectorAll("button").forEach((b, i) => b.classList.toggle("active", i === 0));
+  }
+  $("jobFields").style.display = $("category").value === "Empleo" ? "block" : "none";
 }
 
 function syncBodyScroll() {
   const anyOpen = ["modal", "detailModal", "chatModal", "inboxModal"].some(id => $(id).classList.contains("open"));
   document.body.style.overflow = anyOpen ? "hidden" : "";
 }
-function setStatus(message, isError = false) {
-  statusBox.textContent = message;
-  statusBox.style.color = isError ? "var(--danger)" : "var(--green-dark)";
-}
-function setModalStatus(message, isError = false) {
-  modalStatus.textContent = message;
-  modalStatus.style.color = isError ? "var(--danger)" : "var(--green-dark)";
-}
-function openForm() { setModalStatus(""); $("modal").classList.add("open"); syncBodyScroll(); }
+function setStatus(msg, isErr = false) { $("status").textContent = msg; $("status").style.color = isErr ? "var(--danger)" : "var(--green-dark)"; }
+function setModalStatus(msg, isErr = false) { $("modalStatus").textContent = msg; $("modalStatus").style.color = isErr ? "var(--danger)" : "var(--green-dark)"; }
+function openForm() { setModalStatus(""); syncJobUI(); $("modal").classList.add("open"); syncBodyScroll(); }
 function closeForm() { $("modal").classList.remove("open"); syncBodyScroll(); }
 function closeDetail() {
-  $("detailModal").classList.remove("open");
-  syncBodyScroll();
-  const url = new URL(location.href);
-  if (url.searchParams.has("ad")) {
-    url.searchParams.delete("ad");
-    history.replaceState({}, "", url.toString());
-  }
+  $("detailModal").classList.remove("open"); syncBodyScroll();
+  const u = new URL(location.href); if (u.searchParams.has("ad")) { u.searchParams.delete("ad"); history.replaceState({}, "", u); }
 }
 function closeInbox() { $("inboxModal").classList.remove("open"); syncBodyScroll(); }
 
-$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeForm(); });
-$("detailModal").addEventListener("click", e => { if (e.target === $("detailModal")) closeDetail(); });
-$("inboxModal").addEventListener("click", e => { if (e.target === $("inboxModal")) closeInbox(); });
-$("chatModal").addEventListener("click", e => { if (e.target === $("chatModal")) closeChat(); });
-
+["modal", "detailModal", "inboxModal", "chatModal"].forEach(id => {
+  $(id).addEventListener("click", e => { if (e.target === $(id)) { $(id).classList.remove("open"); syncBodyScroll(); } });
+});
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { closeViewer(); closeChat(); closeInbox(); closeForm(); closeDetail(); }
   if ($("viewer").classList.contains("open")) {
@@ -403,76 +405,46 @@ document.addEventListener("keydown", e => {
 
 function initSupabase() {
   if (!window.supabase) { setStatus("No se pudo cargar Supabase.", true); return false; }
-  const url = SUPABASE_URL.trim(), key = SUPABASE_KEY.trim();
-  if (!/^https:\/\/.+/i.test(url) || !key.startsWith("sb_publishable_")) {
-    setStatus("Revisa el Project URL y la Publishable key de Supabase.", true); return false;
-  }
-  try { db = window.supabase.createClient(url, key); return true; }
-  catch (err) { setStatus("No se pudo iniciar Supabase: " + err.message, true); return false; }
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  return true;
 }
 
-function formatPrice(value) {
-  const n = Number(value);
-  return (Number.isFinite(n) ? n : 0).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " €";
-}
-function safeText(value) { return value == null ? "" : String(value); }
-function adKey(ad) { return String(ad.id ?? ad.title); }
-function rawPhone(ad) { return safeText(ad?.phone || ad?.whatsapp || ad?.telefono || "").trim(); }
-function cleanPhone(raw) {
-  const digits = safeText(raw).replace(/[^\d+]/g, "");
-  return digits.length >= 6 ? digits : "";
-}
-function whatsappNumber(raw) {
-  let d = safeText(raw).replace(/\D/g, "");
+const safeText = v => v == null ? "" : String(v);
+const adKey = ad => String(ad.id ?? ad.title);
+const rawPhone = ad => safeText(ad?.phone || ad?.whatsapp || ad?.telefono || "").trim();
+const cleanPhone = raw => { const d = safeText(raw).replace(/[^\d+]/g, ""); return d.length >= 6 ? d : ""; };
+const whatsappUrl = ad => {
+  let d = rawPhone(ad).replace(/\D/g, "");
   if (d.startsWith("00")) d = d.slice(2);
   if (d.length === 9 && /^[6789]/.test(d)) d = "34" + d;
-  return d.length >= 8 ? d : "";
-}
-function whatsappUrl(ad) {
-  const waNum = whatsappNumber(rawPhone(ad));
-  if (!waNum) return "";
-  return "https://wa.me/" + waNum + "?text=" + encodeURIComponent("Hola, me interesa tu anuncio: " + safeText(ad.title));
-}
-function adShareUrl(ad) {
-  const url = new URL(location.href);
-  if (ad?.id != null) url.searchParams.set("ad", String(ad.id));
-  return url.toString();
-}
-function isVideoUrl(url) { return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url); }
+  return d.length >= 8 ? `https://wa.me/${d}?text=${encodeURIComponent("Hola, me interesa tu anuncio: " + safeText(ad.title))}` : "";
+};
+const adShareUrl = ad => {
+  const u = new URL(location.href);
+  if (ad?.id != null) u.searchParams.set("ad", String(ad.id));
+  return u.toString();
+};
+const formatPrice = v => (Number.isFinite(Number(v)) ? Number(v) : 0).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " €";
+const isVideoUrl = u => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u);
 function getAdMedia(ad) {
-  let list = [];
-  if (Array.isArray(ad.image_urls)) list = ad.image_urls;
-  else if (typeof ad.image_urls === "string") {
-    try { const p = JSON.parse(ad.image_urls); if (Array.isArray(p)) list = p; }
-    catch { if (ad.image_urls.trim()) list = [ad.image_urls]; }
+  let list = Array.isArray(ad.image_urls) ? ad.image_urls : [];
+  if (!list.length && typeof ad.image_urls === "string") {
+    try { const p = JSON.parse(ad.image_urls); if (Array.isArray(p)) list = p; } catch { if (ad.image_urls.trim()) list = [ad.image_urls]; }
   }
   if (!list.length && ad.image_url) list = [ad.image_url];
   return list.filter(x => typeof x === "string" && x.trim()).map(url => ({ url, type: isVideoUrl(url) ? "video" : "image" }));
-}
-
-function showEmpty(title, subtitle) {
-  const box = $("empty"); box.replaceChildren();
-  const strong = document.createElement("strong"); strong.textContent = title;
-  box.append(strong, document.createTextNode(subtitle)); box.hidden = false;
 }
 
 async function loadAds() {
   if (!db) return;
   $("empty").hidden = true; $("ads").replaceChildren(); setStatus("Cargando anuncios...");
   const { data, error } = await db.from("ads").select("*").order("created_at", { ascending: false });
-  if (error) {
-    setStatus("Error al cargar anuncios: " + error.message, true);
-    showEmpty("No se pudieron cargar los anuncios", "Comprueba la tabla ads y las políticas RLS en Supabase.");
-    return;
-  }
-  allAds = data || []; renderAds();
-  setStatus(allAds.length ? allAds.length + " anuncio(s) disponibles." : "");
-
-  const paramId = new URLSearchParams(location.search).get("ad");
-  if (paramId) {
-    const found = allAds.find(a => String(a.id) === String(paramId));
-    if (found) openDetail(found);
-  }
+  if (error) { setStatus("Error: " + error.message, true); return; }
+  allAds = data || [];
+  renderAds();
+  setStatus(allAds.length ? `${allAds.length} anuncio(s) disponibles.` : "");
+  const pid = new URLSearchParams(location.search).get("ad");
+  if (pid) { const found = allAds.find(a => String(a.id) === String(pid)); if (found) openDetail(found); }
 }
 
 function renderAds() {
@@ -481,14 +453,15 @@ function renderAds() {
   const sort = $("sort").value;
   let results = allAds.filter(ad => {
     const matchCat = selectedCategory === "Todos" || ad.category === selectedCategory;
+    const matchJob = selectedCategory !== "Empleo" || selectedJobType === "all" || ad.job_type === selectedJobType;
     const matchCity = !cityQ || safeText(ad.city).toLocaleLowerCase("es").includes(cityQ);
-    const hay = [ad.title, ad.description, ad.city, ad.category, rawPhone(ad)].map(safeText).join(" ").toLocaleLowerCase("es");
-    return matchCat && matchCity && hay.includes(q);
+    const hay = [ad.title, ad.description, ad.city, ad.category, ad.job_type, ad.contract_type, rawPhone(ad)].map(safeText).join(" ").toLocaleLowerCase("es");
+    return matchCat && matchJob && matchCity && hay.includes(q);
   });
   if (sort === "low") results.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
   if (sort === "high") results.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
   $("ads").replaceChildren();
-  if (!results.length) { showEmpty("No hay anuncios que coincidan", "Prueba con otra búsqueda, ciudad o categoría."); return; }
+  if (!results.length) { $("empty").innerHTML = "<strong>No hay anuncios</strong>Prueba con otro filtro."; $("empty").hidden = false; return; }
   $("empty").hidden = true;
 
   results.forEach(ad => {
@@ -496,556 +469,288 @@ function renderAds() {
     const media = getAdMedia(ad);
     const photo = document.createElement("div"); photo.className = "photo";
     if (media.length) {
-      const first = media[0];
-      const el = first.type === "video" ? document.createElement("video") : document.createElement("img");
-      el.src = first.url;
-      if (first.type === "video") { el.muted = true; el.playsInline = true; el.preload = "metadata"; }
-      else { el.alt = safeText(ad.title); el.loading = "lazy"; el.onerror = () => { el.style.display = "none"; }; }
+      const m = media[0];
+      const el = m.type === "video" ? document.createElement("video") : document.createElement("img");
+      el.src = m.url;
+      if (m.type === "video") { el.muted = true; el.playsInline = true; el.preload = "metadata"; } else { el.alt = safeText(ad.title); el.loading = "lazy"; }
       photo.appendChild(el);
-      if (media.length > 1) {
-        const count = document.createElement("span"); count.className = "photo-count";
-        count.textContent = "📷 " + media.length + " archivos"; photo.appendChild(count);
-      }
-      photo.addEventListener("click", () => openDetail(ad));
-    } else {
-      const no = document.createElement("span"); no.className = "no-photo"; no.textContent = "🛍️"; photo.appendChild(no);
-    }
+      if (media.length > 1) { const c = document.createElement("span"); c.className = "photo-count"; c.textContent = `📷 ${media.length}`; photo.appendChild(c); }
+      photo.onclick = () => openDetail(ad);
+    } else { photo.innerHTML = '<span class="no-photo">🛍️</span>'; }
 
     const info = document.createElement("div"); info.className = "info";
-    const price = document.createElement("div"); price.className = "price"; price.textContent = formatPrice(ad.price);
-    const title = document.createElement("div"); title.className = "name"; title.textContent = safeText(ad.title);
-    title.addEventListener("click", () => openDetail(ad));
-    const meta = document.createElement("div"); meta.className = "meta";
-    const city = document.createElement("span"); city.textContent = "📍 " + safeText(ad.city);
-    const date = document.createElement("span");
-    if (ad.created_at) { const d = new Date(ad.created_at); if (!isNaN(d)) date.textContent = d.toLocaleDateString("es-ES"); }
-    meta.append(city, date);
-
+    info.innerHTML = `<div class="price">${formatPrice(ad.price)}</div><div class="name">${safeText(ad.title)}</div><div class="meta"><span>📍 ${safeText(ad.city)}</span><span>${ad.created_at ? new Date(ad.created_at).toLocaleDateString("es-ES") : ""}</span></div>`;
+    info.querySelector(".name").onclick = () => openDetail(ad);
     const phoneText = rawPhone(ad);
-    const phoneLine = document.createElement("div"); phoneLine.className = "phone-line";
-    phoneLine.textContent = phoneText ? "📞 " + phoneText : "📞 Sin teléfono";
+    if (phoneText) { const pl = document.createElement("div"); pl.className = "phone-line"; pl.textContent = "📞 " + phoneText; info.appendChild(pl); }
 
+    const badges = document.createElement("div"); badges.className = "job-badges";
     const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = safeText(ad.category);
+    badges.appendChild(tag);
+    if (ad.category === "Empleo" && ad.job_type) {
+      const jb = document.createElement("span");
+      jb.className = "job-badge " + (ad.job_type === "demanda" ? "job-demanda" : "job-oferta");
+      jb.textContent = ad.job_type === "demanda" ? "Demanda" : "Oferta";
+      badges.appendChild(jb);
+    }
+    if (ad.category === "Empleo" && ad.contract_type) {
+      const cb = document.createElement("span");
+      cb.className = "job-badge job-contract";
+      cb.textContent = safeText(ad.contract_type);
+      badges.appendChild(cb);
+    }
     const desc = document.createElement("p"); desc.className = "description"; desc.textContent = safeText(ad.description);
-    info.append(price, title, meta, phoneLine, tag, desc);
+    info.append(badges, desc);
 
     const actions = document.createElement("div"); actions.className = "card-actions";
-    const waLink = whatsappUrl(ad);
-    const phone = cleanPhone(phoneText);
-    if (waLink) {
-      const waBtn = document.createElement("a");
-      waBtn.className = "wa-btn"; waBtn.href = waLink; waBtn.target = "_blank"; waBtn.rel = "noopener noreferrer";
-      waBtn.textContent = "💬 WhatsApp"; actions.appendChild(waBtn);
-    }
-    if (phone) {
-      const callBtn = document.createElement("a");
-      callBtn.className = "call-btn"; callBtn.href = "tel:" + phone;
-      callBtn.textContent = "📞 Llamar"; actions.appendChild(callBtn);
-    }
-    const chatBtn = document.createElement("button");
-    chatBtn.type = "button"; chatBtn.className = "chat-btn";
-    chatBtn.textContent = "✉️ Chat interno";
-    chatBtn.onclick = () => openChat(ad);
+    const waLink = whatsappUrl(ad), phone = cleanPhone(phoneText);
+    if (waLink) actions.innerHTML += `<a class="wa-btn" href="${waLink}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
+    if (phone) actions.innerHTML += `<a class="call-btn" href="tel:${phone}">📞 Llamar</a>`;
+    const chatBtn = document.createElement("button"); chatBtn.type = "button"; chatBtn.className = "chat-btn"; chatBtn.textContent = "✉️ Chat interno"; chatBtn.onclick = () => openChat(ad);
     actions.appendChild(chatBtn);
-
-    info.appendChild(actions);
-    card.append(photo, info); $("ads").appendChild(card);
+    info.appendChild(actions); card.append(photo, info); $("ads").appendChild(card);
   });
 }
 
 function openDetail(ad) {
   $("detailTitle").textContent = safeText(ad.title);
-  const body = $("detailBody");
-  const sticky = $("detailStickyBar");
-  body.replaceChildren();
-  sticky.replaceChildren();
-
-  const url = new URL(location.href);
-  if (ad?.id != null) {
-    url.searchParams.set("ad", String(ad.id));
-    history.replaceState({}, "", url.toString());
-  }
-
+  const body = $("detailBody"), sticky = $("detailStickyBar"); body.replaceChildren(); sticky.replaceChildren();
+  const u = new URL(location.href); if (ad?.id != null) { u.searchParams.set("ad", String(ad.id)); history.replaceState({}, "", u); }
   const media = getAdMedia(ad);
   if (media.length) {
     const heroBox = document.createElement("div"); heroBox.className = "detail-hero-media";
     const thumbs = document.createElement("div"); thumbs.className = "detail-thumbs";
-
     const renderHero = idx => {
-      heroBox.replaceChildren();
-      const m = media[idx];
+      heroBox.replaceChildren(); const m = media[idx];
       const el = m.type === "video" ? document.createElement("video") : document.createElement("img");
-      el.src = m.url;
-      if (m.type === "video") { el.controls = true; el.playsInline = true; el.preload = "metadata"; }
-      else { el.alt = safeText(ad.title); el.onclick = () => openViewer(media, idx); }
+      el.src = m.url; if (m.type === "video") { el.controls = true; el.playsInline = true; } else { el.onclick = () => openViewer(media, idx); }
       heroBox.appendChild(el);
       thumbs.querySelectorAll(".detail-thumb").forEach((t, i) => t.classList.toggle("active", i === idx));
     };
-
     media.forEach((m, i) => {
       const t = document.createElement("div"); t.className = "detail-thumb" + (i === 0 ? " active" : "");
       const img = m.type === "video" ? document.createElement("video") : document.createElement("img");
-      img.src = m.url;
-      if (m.type === "video") { img.muted = true; img.playsInline = true; img.preload = "metadata"; }
-      t.appendChild(img);
-      t.onclick = () => renderHero(i);
-      thumbs.appendChild(t);
+      img.src = m.url; if (m.type === "video") img.muted = true;
+      t.appendChild(img); t.onclick = () => renderHero(i); thumbs.appendChild(t);
     });
-
-    renderHero(0);
-    body.append(heroBox);
-    if (media.length > 1) body.append(thumbs);
+    renderHero(0); body.append(heroBox); if (media.length > 1) body.append(thumbs);
   }
-
-  const top = document.createElement("div"); top.className = "detail-top";
-  const price = document.createElement("div"); price.className = "detail-price"; price.textContent = formatPrice(ad.price);
-  const badge = document.createElement("span"); badge.className = "tag"; badge.textContent = safeText(ad.category || "Sin categoría");
-  top.append(price, badge);
-  body.appendChild(top);
-
-  const dateText = ad.created_at && !isNaN(new Date(ad.created_at))
-    ? new Date(ad.created_at).toLocaleDateString("es-ES", { day: "2-digit", month: "long", year: "numeric" })
-    : "No disponible";
-
-  const specs = document.createElement("div"); specs.className = "detail-specs";
-  const addSpec = (label, val) => {
-    const card = document.createElement("div"); card.className = "spec-card";
-    const s = document.createElement("span"); s.textContent = label;
-    const st = document.createElement("strong"); st.textContent = val;
-    card.append(s, st); specs.appendChild(card);
-  };
-  addSpec("Ubicación", "📍 " + (safeText(ad.city) || "No especificada"));
-  addSpec("Categoría", safeText(ad.category) || "General");
-  addSpec("Referencia", "#" + safeText(ad.id ?? "—"));
-  addSpec("Publicado", dateText);
-  body.appendChild(specs);
-
-  const descBox = document.createElement("div"); descBox.className = "detail-desc-box";
-  const descTitle = document.createElement("div"); descTitle.className = "msg-meta"; descTitle.textContent = "Descripción completa";
-  const desc = document.createElement("p"); desc.className = "detail-desc";
-  desc.textContent = safeText(ad.description) || "Sin descripción adicional.";
-  descBox.append(descTitle, desc);
-  body.appendChild(descBox);
+  const jobExtra = ad.category === "Empleo"
+    ? `<div class="spec-card"><span>Tipo</span><strong>${ad.job_type === "demanda" ? "Demanda (busco empleo)" : "Oferta (busco personal)"}</strong></div>
+       <div class="spec-card"><span>Contrato</span><strong>${safeText(ad.contract_type || "No especificado")}</strong></div>`
+    : "";
+  body.innerHTML += `<div class="detail-top"><div class="detail-price">${formatPrice(ad.price)}</div><span class="tag">${safeText(ad.category)}</span></div>
+    <div class="detail-specs"><div class="spec-card"><span>Ubicación</span><strong>📍 ${safeText(ad.city)}</strong></div><div class="spec-card"><span>Referencia</span><strong>#${safeText(ad.id)}</strong></div>${jobExtra}</div>
+    <div class="detail-desc-box"><div class="msg-meta">Descripción</div><p class="detail-desc">${safeText(ad.description)}</p></div>`;
 
   const phoneText = rawPhone(ad);
-  const phone = cleanPhone(phoneText);
-  const waLink = whatsappUrl(ad);
-
   const contactBox = document.createElement("div"); contactBox.className = "contact-box";
-  const phoneLabel = document.createElement("strong");
-  phoneLabel.textContent = phoneText ? "📱 Teléfono: " + phoneText : "📱 Sin teléfono registrado";
-  contactBox.appendChild(phoneLabel);
-
-  const rightBtns = document.createElement("div");
-  rightBtns.style.display = "flex"; rightBtns.style.gap = "8px"; rightBtns.style.flexWrap = "wrap";
-
+  contactBox.innerHTML = `<strong>${phoneText ? "📱 Teléfono: " + phoneText : "📱 Sin teléfono"}</strong>`;
+  const rightBtns = document.createElement("div"); rightBtns.style.display = "flex"; rightBtns.style.gap = "8px"; rightBtns.style.flexWrap = "wrap";
   if (phoneText) {
-    const copyPhone = document.createElement("button"); copyPhone.type = "button"; copyPhone.className = "ghost"; copyPhone.textContent = "Copiar número";
-    copyPhone.onclick = async () => {
-      try { await navigator.clipboard.writeText(phoneText); copyPhone.textContent = "¡Copiado!"; }
-      catch { copyPhone.textContent = "Error"; }
-    };
-    rightBtns.appendChild(copyPhone);
+    const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "ghost"; copyBtn.textContent = "Copiar número";
+    copyBtn.onclick = async () => { try { await navigator.clipboard.writeText(phoneText); copyBtn.textContent = "¡Copiado!"; } catch {} };
+    rightBtns.appendChild(copyBtn);
   }
-
   const shareBtn = document.createElement("button"); shareBtn.type = "button"; shareBtn.className = "ghost"; shareBtn.textContent = "Compartir";
   shareBtn.onclick = async () => {
-    const shareLink = adShareUrl(ad);
-    if (navigator.share) {
-      try { await navigator.share({ title: safeText(ad.title), url: shareLink }); return; } catch {}
-    }
-    try { await navigator.clipboard.writeText(shareLink); shareBtn.textContent = "¡Enlace copiado!"; }
-    catch { shareBtn.textContent = "Error"; }
+    const link = adShareUrl(ad);
+    if (navigator.share) { try { await navigator.share({ title: safeText(ad.title), url: link }); return; } catch {} }
+    try { await navigator.clipboard.writeText(link); shareBtn.textContent = "¡Enlace copiado!"; } catch {}
   };
-  rightBtns.appendChild(shareBtn);
-  contactBox.appendChild(rightBtns);
-  body.appendChild(contactBox);
+  rightBtns.appendChild(shareBtn); contactBox.appendChild(rightBtns); body.appendChild(contactBox);
 
-  const chatBtn = document.createElement("button"); chatBtn.type = "button"; chatBtn.className = "chat-btn";
-  chatBtn.textContent = "✉️ Chat interno"; chatBtn.onclick = () => openChat(ad);
+  const chatBtn = document.createElement("button"); chatBtn.type = "button"; chatBtn.className = "chat-btn"; chatBtn.textContent = "✉️ Chat interno"; chatBtn.onclick = () => openChat(ad);
   sticky.appendChild(chatBtn);
-
-  if (waLink) {
-    const wa = document.createElement("a"); wa.className = "wa-btn"; wa.href = waLink; wa.target = "_blank"; wa.rel = "noopener noreferrer";
-    wa.textContent = "💬 WhatsApp"; sticky.appendChild(wa);
-  }
-  if (phone) {
-    const call = document.createElement("a"); call.className = "call-btn"; call.href = "tel:" + phone;
-    call.textContent = "📞 Llamar"; sticky.appendChild(call);
-  }
-
+  const waLink = whatsappUrl(ad), phone = cleanPhone(phoneText);
+  if (waLink) sticky.innerHTML += `<a class="wa-btn" href="${waLink}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
+  if (phone) sticky.innerHTML += `<a class="call-btn" href="tel:${phone}">📞 Llamar</a>`;
   $("detailModal").classList.add("open"); syncBodyScroll();
 }
 
 async function enableAlerts() {
   if (!("Notification" in window)) return;
-  if (Notification.permission === "default") {
-    await Notification.requestPermission().catch(() => {});
-  }
+  if (Notification.permission === "default") await Notification.requestPermission().catch(() => {});
 }
-
-function playBeep() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!alertAudioCtx) alertAudioCtx = new AudioCtx();
-    const osc = alertAudioCtx.createOscillator();
-    const gain = alertAudioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = 880;
-    gain.gain.value = 0.08;
-    osc.connect(gain);
-    gain.connect(alertAudioCtx.destination);
-    osc.start();
-    osc.stop(alertAudioCtx.currentTime + 0.16);
-  } catch {}
-}
-
 function updateInboxBadge() {
-  const btn = $("inboxNavBtn");
-  if (!btn) return;
-  btn.textContent = unreadCount > 0 ? `💬 Mis chats (${unreadCount})` : "💬 Mis chats";
+  $("inboxNavBtn").textContent = unreadCount > 0 ? `💬 Mis chats (${unreadCount})` : "💬 Mis chats";
   document.title = unreadCount > 0 ? `(${unreadCount}) ${baseTitle}` : baseTitle;
 }
-
-function isMyMessage(msg) {
-  const myName = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").trim().toLowerCase();
-  return Boolean(myName && safeText(msg.sender_name).trim().toLowerCase() === myName);
+function playBeep() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    alertAudioCtx = alertAudioCtx || new Ctx();
+    const o = alertAudioCtx.createOscillator(), g = alertAudioCtx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(alertAudioCtx.destination);
+    o.start(); o.stop(alertAudioCtx.currentTime + 0.15);
+  } catch {}
 }
-
-function bumpUnread(msg) {
-  if (!msg || isMyMessage(msg)) return;
-  const isCurrentChat = activeChatAd && String(msg.ad_id) === adKey(activeChatAd);
-  if (isCurrentChat && document.visibilityState === "visible") return;
-
-  unreadCount += 1;
-  updateInboxBadge();
-  playBeep();
-
-  if ("Notification" in window && Notification.permission === "granted") {
-    try {
-      new Notification(`Mensaje nuevo · ${safeText(msg.sender_name)}`, {
-        body: safeText(msg.body),
-        icon: "./1798547922186.png",
-        tag: "msg-" + String(msg.ad_id)
-      });
-    } catch {}
-  }
-}
-
 function startGlobalMessageAlerts() {
   if (!db) return;
-  db.channel("global-messages-alerts")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
-      const msg = payload.new;
-      if (!msg) return;
-      bumpUnread(msg);
-      if (activeChatAd && String(msg.ad_id) === adKey(activeChatAd)) {
-        appendMessage(msg);
+  db.channel("global-msgs").on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, p => {
+    const m = p.new; if (!m) return;
+    const my = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").toLowerCase();
+    if (!my || safeText(m.sender_name).toLowerCase() !== my) {
+      if (!(activeChatAd && String(m.ad_id) === adKey(activeChatAd) && document.visibilityState === "visible")) {
+        unreadCount++; updateInboxBadge(); playBeep();
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification(`Mensaje · ${safeText(m.sender_name)}`, { body: safeText(m.body), icon: "./1798547922186.png" }); } catch {}
+        }
       }
-    })
-    .subscribe((status) => {
-      if (status === "SUBSCRIBED") {
-        setStatus("Alertas en tiempo real activas.");
-      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-        setStatus("Error Realtime (" + status + "): revisa supabase_realtime en messages.", true);
-      }
-    });
+    }
+    if (activeChatAd && String(m.ad_id) === adKey(activeChatAd)) appendMessage(m);
+  }).subscribe();
 }
 
 async function openInbox() {
-  enableAlerts();
-  unreadCount = 0;
-  updateInboxBadge();
-
-  const body = $("inboxBody");
+  enableAlerts(); unreadCount = 0; updateInboxBadge();
+  const body = $("inboxBody"); body.innerHTML = '<p class="hint">Cargando...</p>';
+  $("inboxModal").classList.add("open"); syncBodyScroll();
+  if (!db) return;
+  const { data } = await db.from("messages").select("*").order("created_at", { ascending: false }).limit(100);
   body.replaceChildren();
-  const loading = document.createElement("p");
-  loading.className = "hint";
-  loading.textContent = "Cargando tus chats...";
-  body.appendChild(loading);
-  $("inboxModal").classList.add("open");
-  syncBodyScroll();
-
-  if (!db) {
-    loading.textContent = "No hay conexión con Supabase.";
-    return;
-  }
-
-  const { data, error } = await db
-    .from("messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  body.replaceChildren();
-
-  if (error) {
-    const err = document.createElement("p");
-    err.className = "hint";
-    err.textContent = "Error al cargar chats: " + error.message;
-    body.appendChild(err);
-    return;
-  }
-
-  const seen = new Set();
-  const threads = [];
-  (data || []).forEach(msg => {
-    const id = String(msg.ad_id);
-    if (!seen.has(id)) {
-      seen.add(id);
-      threads.push(msg);
-    }
-  });
-
-  if (!threads.length) {
-    const p = document.createElement("p");
-    p.className = "hint";
-    p.textContent = "Aún no hay mensajes en ningún anuncio.";
-    body.appendChild(p);
-    return;
-  }
-
+  const seen = new Set(), threads = (data || []).filter(m => !seen.has(String(m.ad_id)) && seen.add(String(m.ad_id)));
+  if (!threads.length) { body.innerHTML = '<p class="hint">Sin mensajes todavía.</p>'; return; }
   threads.forEach(msg => {
-    const ad = allAds.find(a => adKey(a) === String(msg.ad_id)) || {
-      id: msg.ad_id,
-      title: "Anuncio",
-      city: "",
-      price: 0
-    };
-    const row = document.createElement("div");
-    row.className = "inbox-item";
-    const info = document.createElement("div");
-    const strong = document.createElement("strong");
-    strong.textContent = safeText(ad.title);
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    meta.textContent = `${safeText(msg.sender_name)}: ${safeText(msg.body)}`;
-    info.append(strong, meta);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chat-btn";
-    btn.textContent = "Abrir chat";
-    btn.onclick = () => {
-      closeInbox();
-      openChat(ad);
-    };
-    row.append(info, btn);
-    body.appendChild(row);
+    const ad = allAds.find(a => adKey(a) === String(msg.ad_id)) || { id: msg.ad_id, title: "Anuncio" };
+    const row = document.createElement("div"); row.className = "inbox-item";
+    row.innerHTML = `<div><strong>${safeText(ad.title)}</strong><div class="meta">${safeText(msg.sender_name)}: ${safeText(msg.body)}</div></div>`;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "chat-btn"; btn.textContent = "Abrir";
+    btn.onclick = () => { closeInbox(); openChat(ad); };
+    row.appendChild(btn); body.appendChild(row);
   });
 }
 
 function openChat(ad) {
-  enableAlerts();
-  activeChatAd = ad;
-  renderedMsgIds.clear();
+  enableAlerts(); activeChatAd = ad; renderedMsgIds.clear();
   $("chatTitle").textContent = "✉️ " + safeText(ad.title);
   $("chatSender").value = localStorage.getItem("ta_chat_name") || "";
-  $("chatModal").classList.add("open");
-  syncBodyScroll();
-  loadChatMessages();
-  subscribeChat();
+  $("chatModal").classList.add("open"); syncBodyScroll();
+  loadChatMessages(); subscribeChat();
 }
-
-function closeChat() {
-  $("chatModal").classList.remove("open");
-  syncBodyScroll();
-  if (chatChannel && db) { db.removeChannel(chatChannel); chatChannel = null; }
-  activeChatAd = null;
-}
-
+function closeChat() { $("chatModal").classList.remove("open"); syncBodyScroll(); if (chatChannel && db) { db.removeChannel(chatChannel); chatChannel = null; } activeChatAd = null; }
 function appendMessage(msg) {
-  if (msg.id && renderedMsgIds.has(msg.id)) return;
-  if (msg.id) renderedMsgIds.add(msg.id);
-
-  const box = $("chatMessages");
-  const empty = box.querySelector(".hint");
-  if (empty) empty.remove();
-
-  const myName = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").toLowerCase();
-  const isMe = myName && safeText(msg.sender_name).toLowerCase() === myName;
-
-  const item = document.createElement("div"); item.className = "msg" + (isMe ? " me" : "");
-  const meta = document.createElement("div"); meta.className = "msg-meta";
+  if (msg.id && renderedMsgIds.has(msg.id)) return; if (msg.id) renderedMsgIds.add(msg.id);
+  const box = $("chatMessages"); box.querySelector(".hint")?.remove();
+  const my = ($("chatSender").value.trim() || localStorage.getItem("ta_chat_name") || "").toLowerCase();
+  const div = document.createElement("div"); div.className = "msg" + (my && safeText(msg.sender_name).toLowerCase() === my ? " me" : "");
   const time = msg.created_at ? new Date(msg.created_at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
-  meta.textContent = safeText(msg.sender_name) + (time ? " · " + time : "");
-  const text = document.createElement("div"); text.textContent = safeText(msg.body);
-
-  item.append(meta, text); box.appendChild(item); box.scrollTop = box.scrollHeight;
+  div.innerHTML = `<div class="msg-meta">${safeText(msg.sender_name)}${time ? " · " + time : ""}</div><div>${safeText(msg.body)}</div>`;
+  box.appendChild(div); box.scrollTop = box.scrollHeight;
 }
-
 async function loadChatMessages() {
   if (!db || !activeChatAd) return;
-  const box = $("chatMessages"); box.replaceChildren();
-  const { data, error } = await db
-    .from("messages")
-    .select("*")
-    .eq("ad_id", adKey(activeChatAd))
-    .order("created_at", { ascending: true });
-
-  if (error) {
-    const err = document.createElement("div"); err.className = "hint";
-    err.textContent = "Error al cargar el chat: " + error.message; box.appendChild(err); return;
-  }
-  if (!data || !data.length) {
-    const empty = document.createElement("div"); empty.className = "hint";
-    empty.textContent = "Aún no hay mensajes. ¡Escribe el primero!"; box.appendChild(empty); return;
-  }
+  const { data } = await db.from("messages").select("*").eq("ad_id", adKey(activeChatAd)).order("created_at", { ascending: true });
+  $("chatMessages").replaceChildren();
+  if (!data?.length) { $("chatMessages").innerHTML = '<div class="hint">Escribe el primer mensaje.</div>'; return; }
   data.forEach(appendMessage);
 }
-
 function subscribeChat() {
   if (!db || !activeChatAd) return;
   if (chatChannel) db.removeChannel(chatChannel);
-  const key = adKey(activeChatAd);
-  chatChannel = db
-    .channel("chat-" + key)
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "ad_id=eq." + key },
-      payload => appendMessage(payload.new))
-    .subscribe();
+  const k = adKey(activeChatAd);
+  chatChannel = db.channel("chat-" + k).on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "ad_id=eq." + k }, p => appendMessage(p.new)).subscribe();
 }
-
 $("chatForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!db || !activeChatAd) return;
+  e.preventDefault(); if (!db || !activeChatAd) return;
   enableAlerts();
-  const sender = $("chatSender").value.trim() || "Comprador";
-  const body = $("chatInput").value.trim();
-  if (!body) return;
-  localStorage.setItem("ta_chat_name", sender);
-  $("chatInput").value = "";
-
-  const { data, error } = await db
-    .from("messages")
-    .insert([{ ad_id: adKey(activeChatAd), sender_name: sender, body }])
-    .select()
-    .single();
-
-  if (error) { alert("No se pudo enviar el mensaje: " + error.message); return; }
-  if (data) appendMessage(data);
+  const sender = $("chatSender").value.trim() || "Comprador", body = $("chatInput").value.trim();
+  if (!body) return; localStorage.setItem("ta_chat_name", sender); $("chatInput").value = "";
+  const { data, error } = await db.from("messages").insert([{ ad_id: adKey(activeChatAd), sender_name: sender, body }]).select().single();
+  if (!error && data) appendMessage(data);
 });
 
 $("filters").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-category]"); if (!btn) return;
-  selectedCategory = btn.dataset.category;
-  $("filters").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+  const b = e.target.closest("button[data-category]"); if (!b) return;
+  selectedCategory = b.dataset.category;
+  $("filters").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+  syncJobUI(); renderAds();
+});
+$("jobSubFilters").addEventListener("click", e => {
+  const b = e.target.closest("button[data-job]"); if (!b) return;
+  selectedJobType = b.dataset.job;
+  $("jobSubFilters").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
   renderAds();
 });
-$("search").addEventListener("input", renderAds);
-$("cityFilter").addEventListener("input", renderAds);
-$("sort").addEventListener("change", renderAds);
+$("category").addEventListener("change", syncJobUI);
+["search", "cityFilter", "sort"].forEach(id => $(id).addEventListener("input", renderAds));
 
-function fileKind(file) { return file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : "unknown"; }
+const fileKind = f => f.type.startsWith("image/") ? "image" : f.type.startsWith("video/") ? "video" : "unknown";
 function validateFiles(files) {
-  const images = files.filter(f => fileKind(f) === "image"), videos = files.filter(f => fileKind(f) === "video");
-  if (files.some(f => fileKind(f) === "unknown")) return "Formato no válido. Usa JPG, PNG, WEBP, MP4, WEBM o MOV.";
-  if (images.length > MAX_IMAGES) return "Máximo " + MAX_IMAGES + " fotos.";
-  if (videos.length > MAX_VIDEOS) return "Máximo " + MAX_VIDEOS + " vídeos.";
-  if (images.some(f => f.size > MAX_IMAGE_SIZE)) return "Cada foto debe pesar como máximo 5 MB.";
-  if (videos.some(f => f.size > MAX_VIDEO_SIZE)) return "Cada vídeo debe pesar como máximo 40 MB.";
-  const allowedImages = ["image/jpeg", "image/png", "image/webp"], allowedVideos = ["video/mp4", "video/webm", "video/quicktime"];
-  if (images.some(f => !allowedImages.includes(f.type)) || videos.some(f => !allowedVideos.includes(f.type))) return "Formato no compatible.";
+  const imgs = files.filter(f => fileKind(f) === "image"), vids = files.filter(f => fileKind(f) === "video");
+  if (files.some(f => fileKind(f) === "unknown")) return "Formato no válido.";
+  if (imgs.length > MAX_IMAGES) return `Máximo ${MAX_IMAGES} fotos.`;
+  if (vids.length > MAX_VIDEOS) return `Máximo ${MAX_VIDEOS} vídeos.`;
+  if (imgs.some(f => f.size > MAX_IMAGE_SIZE)) return "Foto > 5 MB.";
+  if (vids.some(f => f.size > MAX_VIDEO_SIZE)) return "Vídeo > 40 MB.";
   return "";
 }
-function clearPreviewUrls() {
-  $("preview").querySelectorAll("img,video").forEach(el => { if (el.src && el.src.startsWith("blob:")) URL.revokeObjectURL(el.src); });
-}
 function renderPreview() {
-  clearPreviewUrls(); $("preview").replaceChildren();
-  selectedFiles.forEach((file, index) => {
+  $("preview").replaceChildren();
+  selectedFiles.forEach((f, i) => {
     const wrap = document.createElement("div"); wrap.className = "preview-item";
-    const localUrl = URL.createObjectURL(file);
-    const media = fileKind(file) === "video" ? document.createElement("video") : document.createElement("img");
-    media.src = localUrl;
-    if (fileKind(file) === "video") { media.muted = true; media.playsInline = true; }
-    else { media.alt = "Vista previa " + (index + 1); }
-    const remove = document.createElement("button");
-    remove.type = "button"; remove.className = "remove-photo"; remove.textContent = "×"; remove.setAttribute("aria-label", "Eliminar archivo");
-    remove.onclick = () => { selectedFiles.splice(index, 1); renderPreview(); };
-    wrap.append(media, remove); $("preview").appendChild(wrap);
+    const el = fileKind(f) === "video" ? document.createElement("video") : document.createElement("img");
+    el.src = URL.createObjectURL(f);
+    if (fileKind(f) === "video") { el.muted = true; el.playsInline = true; }
+    const rm = document.createElement("button"); rm.type = "button"; rm.className = "remove-photo"; rm.textContent = "×";
+    rm.onclick = () => { selectedFiles.splice(i, 1); renderPreview(); };
+    wrap.append(el, rm); $("preview").appendChild(wrap);
   });
-  setModalStatus(selectedFiles.length ? selectedFiles.length + " archivo(s) seleccionado(s)." : "");
 }
 $("media").addEventListener("change", () => {
-  const incoming = Array.from($("media").files), combined = [...selectedFiles, ...incoming], problem = validateFiles(combined);
-  $("media").value = "";
-  if (problem) { setModalStatus(problem, true); return; }
-  selectedFiles = combined; renderPreview();
+  const next = [...selectedFiles, ...Array.from($("media").files)], err = validateFiles(next);
+  $("media").value = ""; if (err) return setModalStatus(err, true);
+  selectedFiles = next; renderPreview();
 });
 async function uploadMedia(files) {
-  const uploaded = [];
+  const out = [];
   for (let i = 0; i < files.length; i++) {
-    const file = files[i], kind = fileKind(file);
-    const ext = (file.name.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
-    const id = crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2);
-    const path = "ads/" + id + "." + ext;
-    setModalStatus("Subiendo archivo " + (i + 1) + " de " + files.length + "...");
-    const { error } = await db.storage.from(STORAGE_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
-    if (error) {
-      if (uploaded.length) await db.storage.from(STORAGE_BUCKET).remove(uploaded.map(u => u.path)).catch(() => {});
-      throw new Error("Error al subir el archivo " + (i + 1) + ": " + error.message);
-    }
-    const { data } = db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-    if (!data?.publicUrl) throw new Error("No se pudo obtener el enlace público del archivo " + (i + 1) + ".");
-    uploaded.push({ path, url: data.publicUrl });
+    const f = files[i], ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `ads/${crypto.randomUUID ? crypto.randomUUID() : Date.now()}-${i}.${ext}`;
+    setModalStatus(`Subiendo archivo ${i + 1} de ${files.length}...`);
+    const { error } = await db.storage.from(STORAGE_BUCKET).upload(path, f, { contentType: f.type, upsert: false });
+    if (error) throw new Error(error.message);
+    out.push(db.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl);
   }
-  return uploaded;
+  return out;
 }
 $("adForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!db) { setModalStatus("No hay conexión con Supabase.", true); return; }
-  const price = Number($("price").value);
-  if (!Number.isFinite(price) || price < 0) { setModalStatus("Introduce un precio válido.", true); return; }
-  const phoneInput = $("phone").value.trim();
-  if (!cleanPhone(phoneInput)) { setModalStatus("Introduce un número de teléfono válido.", true); return; }
-  const problem = validateFiles(selectedFiles);
-  if (problem) { setModalStatus(problem, true); return; }
+  e.preventDefault(); if (!db) return;
+  if (!cleanPhone($("phone").value.trim())) return setModalStatus("Introduce un teléfono válido.", true);
+  const err = validateFiles(selectedFiles); if (err) return setModalStatus(err, true);
   const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Publicando...";
-  let uploaded = [];
   try {
-    uploaded = await uploadMedia(selectedFiles);
-    const mediaUrls = uploaded.map(u => u.url);
-    const ad = {
-      title: $("title").value.trim(),
-      description: $("description").value.trim(),
-      price,
-      city: $("city").value.trim(),
-      category: $("category").value,
-      phone: phoneInput,
-      image_url: mediaUrls[0] || null,
-      image_urls: mediaUrls
-    };
-    const { error } = await db.from("ads").insert([ad]);
-    if (error) {
-      if (uploaded.length) await db.storage.from(STORAGE_BUCKET).remove(uploaded.map(u => u.path)).catch(() => {});
-      throw new Error("No se pudo guardar el anuncio: " + error.message);
-    }
-    $("adForm").reset(); selectedFiles = []; clearPreviewUrls(); $("preview").replaceChildren(); closeForm();
+    const urls = await uploadMedia(selectedFiles);
+    const cat = $("category").value;
+    const { error } = await db.from("ads").insert([{
+      title: $("title").value.trim(), description: $("description").value.trim(),
+      price: Number($("price").value), city: $("city").value.trim(), category: cat,
+      job_type: cat === "Empleo" ? $("jobType").value : null,
+      contract_type: cat === "Empleo" ? ($("contractType").value || null) : null,
+      phone: $("phone").value.trim(), image_url: urls[0] || null, image_urls: urls
+    }]);
+    if (error) throw new Error(error.message);
+    $("adForm").reset(); selectedFiles = []; renderPreview(); syncJobUI(); closeForm();
     setStatus("¡Anuncio publicado correctamente!"); await loadAds();
-  } catch (err) { setModalStatus(err.message || "Ha ocurrido un error al publicar.", true); }
+  } catch (ex) { setModalStatus(ex.message, true); }
   finally { btn.disabled = false; btn.textContent = "Publicar anuncio"; }
 });
-function openViewer(items, index) { viewerMedia = items; viewerIndex = index; showViewerMedia(); $("viewer").classList.add("open"); }
+
+function openViewer(items, idx) { viewerMedia = items; viewerIndex = idx; showViewerMedia(); $("viewer").classList.add("open"); }
 function showViewerMedia() {
-  const holder = $("viewerMedia"); holder.replaceChildren();
-  const item = viewerMedia[viewerIndex]; if (!item) return;
-  const el = item.type === "video" ? document.createElement("video") : document.createElement("img");
-  el.src = item.url;
-  if (item.type === "video") { el.controls = true; el.autoplay = true; el.playsInline = true; }
-  else { el.alt = "Foto del anuncio"; }
-  holder.appendChild(el);
+  const it = viewerMedia[viewerIndex]; if (!it) return;
+  const el = it.type === "video" ? document.createElement("video") : document.createElement("img");
+  el.src = it.url; if (it.type === "video") { el.controls = true; el.autoplay = true; }
+  $("viewerMedia").replaceChildren(el);
 }
-function changeViewer(step) { if (!viewerMedia.length) return; viewerIndex = (viewerIndex + step + viewerMedia.length) % viewerMedia.length; showViewerMedia(); }
+function changeViewer(s) { viewerIndex = (viewerIndex + s + viewerMedia.length) % viewerMedia.length; showViewerMedia(); }
 function closeViewer() { $("viewer").classList.remove("open"); const v = $("viewerMedia").querySelector("video"); if (v) v.pause(); }
 $("viewer").addEventListener("click", e => { if (e.target === $("viewer")) closeViewer(); });
 
-updateInstallButtonVisibility();
-initSupabase();
-if (db) {
-  loadAds();
-  startGlobalMessageAlerts();
-}
+updateInstallButtonUI();
+syncJobUI();
+if (initSupabase()) { loadAds(); startGlobalMessageAlerts(); }
 </script>
 </body>
 </html>
