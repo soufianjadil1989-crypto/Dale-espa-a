@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "TusAnuncios",
+  "short_name": "TusAnuncios",
+  "description": "Portal de anuncios en España con publicación directa, favoritos, mensajes y anuncios destacados.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b192c",
+  "theme_color": "#0b192c",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./1798547922186.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./1798547922186.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
