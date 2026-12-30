@@ -101,6 +101,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 
 .bnav.active{color:var(--navy)}
 .dot{position:absolute;top:3px;right:25%;width:9px;height:9px;border-radius:50%;background:var(--danger);display:none}
 .dot.show{display:block}
+.badge-count{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:10px;font-weight:800;margin-left:3px}
+.badge-count:empty{display:none}
 
 .modal{display:none;position:fixed;inset:0;z-index:45;background:rgba(20,40,66,.55);padding:14px;overflow:auto}.modal.open{display:block}
 .box{max-width:640px;margin:20px auto;background:#fff;border-radius:18px;padding:18px;border:1px solid var(--line)}
@@ -112,7 +114,10 @@ textarea{min-height:95px;resize:vertical}
 .switch-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 
 /* Chat Styles */
-.chat-box{display:flex;flex-direction:column;height:400px}
+.chat-header{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:8px;border-radius:12px;background:var(--mist);border:1px solid var(--line)}
+.chat-thumb{width:44px;height:44px;border-radius:10px;background:var(--soft);display:grid;place-items:center;overflow:hidden;font-size:22px;flex:0 0 auto}
+.chat-thumb img{width:100%;height:100%;object-fit:cover}
+.chat-box{display:flex;flex-direction:column;height:390px}
 .chat-msgs{flex:1;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .msg{max-width:82%;padding:9px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);align-self:flex-start;word-break:break-word;line-height:1.4}
 .msg.me{background:var(--navy);color:#fff;border-color:var(--navy);align-self:flex-end}
@@ -163,9 +168,9 @@ textarea{min-height:95px;resize:vertical}
     <div class="sec-head"><h2>Explora por categorías</h2></div>
     <nav class="filters" id="catBar">
       <button class="active" data-cat="Todos">✨ Todos</button>
-      <button data-cat="Vehículos">🚗 Vehículos</button>
-      <button data-cat="Inmobiliaria">🏠 Inmobiliaria</button>
-      <button data-cat="Electrónica">📱 Electrónica</button>
+      <button data-cat="Vehículos">🚗 Coches</button>
+      <button data-cat="Inmobiliaria">🏠 Pisos</button>
+      <button data-cat="Electrónica">📱 Móviles</button>
       <button data-cat="Hogar">🛋️ Hogar</button>
       <button data-cat="Moda">👕 Moda</button>
       <button data-cat="Deportes">⚽ Deportes</button>
@@ -246,7 +251,7 @@ textarea{min-height:95px;resize:vertical}
   <button class="bnav active" id="nav-search" type="button" onclick="goTab('search')"><span>Buscar</span></button>
   <button class="bnav" id="nav-saved" type="button" onclick="goTab('saved')"><span>Guardado</span></button>
   <button class="bnav" type="button" onclick="openPublish()"><span>+ Vender</span></button>
-  <button class="bnav" type="button" onclick="openSection('messages')"><span class="dot" id="msgDot"></span><span>Mensajes</span></button>
+  <button class="bnav" type="button" onclick="openSection('messages')"><span class="dot" id="msgDot"></span><span>Mensajes<span class="badge-count" id="msgBadge"></span></span></button>
   <button class="bnav" id="nav-account" type="button" onclick="goTab('account')"><span>Cuenta</span></button>
 </nav>
 
@@ -277,7 +282,7 @@ const CAT_ICONS = {
   "Otros": "📦"
 };
 
-let ads = [], activeCat = "Todos", chatChannel = null, globalMsgChannel = null, activeChatId = null;
+let ads = [], activeCat = "Todos", chatChannel = null, globalMsgChannel = null, activeChatId = null, unreadCount = 0;
 const $ = id => document.getElementById(id);
 
 function esc(str) {
@@ -285,17 +290,16 @@ function esc(str) {
 }
 function fmtTime(iso) {
   if (!iso) return "";
-  try {
-    const d = new Date(iso);
-    return d.toLocaleTimeString("es-ES", { hour:"2-digit", minute:"2-digit" });
-  } catch { return ""; }
+  try { return new Date(iso).toLocaleTimeString("es-ES", { hour:"2-digit", minute:"2-digit" }); } catch { return ""; }
 }
 function fmtDateTime(iso) {
   if (!iso) return "";
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString("es-ES", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
-  } catch { return ""; }
+  try { return new Date(iso).toLocaleString("es-ES", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }); } catch { return ""; }
+}
+function setUnread(n) {
+  unreadCount = Math.max(0, n);
+  $("msgBadge").textContent = unreadCount > 0 ? String(unreadCount) : "";
+  $("msgDot").classList.toggle("show", unreadCount > 0);
 }
 
 function getAcc() {
@@ -373,13 +377,12 @@ async function openSection(key) {
     const s = JSON.parse(localStorage.getItem("ta_srch")||"[]");
     openModal("Mis búsquedas", s.length ? s.map(x => `<div class="list-card">${esc(x.q||"Todo")} · ${esc(x.c||"España")}</div>`).join("") : `<p class="sub">Sin búsquedas guardadas.</p>`);
   } else if (key === "messages") {
-    $("msgDot").classList.remove("show");
+    setUnread(0);
     if (!db) { openModal("Mensajes", `<p class="sub">No hay conexión con la base de datos.</p>`); return; }
     openModal("Mensajes", `<p class="sub">Cargando conversaciones...</p>`);
     const { data, error } = await db.from("messages").select("*").order("created_at",{ascending:false}).limit(100);
     if (error) { openModal("Mensajes", `<p class="sub" style="color:var(--danger)">Error: ${esc(error.message)}</p>`); return; }
-    const grouped = [];
-    const seen = new Set();
+    const grouped = [], seen = new Set();
     (data || []).forEach(m => {
       const id = String(m.ad_id || "");
       if (!id || seen.has(id)) return;
@@ -424,9 +427,19 @@ function appendMsgEl(box, m) {
 async function openChat(adId) {
   if (chatChannel && db) { db.removeChannel(chatChannel); chatChannel = null; }
   activeChatId = String(adId);
-  $("msgDot").classList.remove("show");
+  setUnread(0);
   const ad = ads.find(x => String(x.id) === activeChatId);
-  openModal("Chat · " + (ad ? ad.title : "Anuncio"), `
+  const img = ad ? ((Array.isArray(ad.image_urls)&&ad.image_urls[0]) || ad.image_url || "") : "";
+  const icon = ad ? (CAT_ICONS[ad.category] || "🛍️") : "💬";
+  openModal("Chat interno", `
+    <div class="chat-header">
+      <div class="chat-thumb">${img ? `<img src="${esc(img)}" alt="">` : icon}</div>
+      <div class="conv-info">
+        <div class="conv-title">${esc(ad ? ad.title : "Anuncio")}</div>
+        <div class="conv-preview">${ad ? `${Number(ad.price||0).toLocaleString("es-ES")} € · ${esc(ad.city||"")}` : ""}</div>
+      </div>
+      <button class="btn btn-soft" type="button" onclick="openSection('messages')">← Chats</button>
+    </div>
     <div class="chat-box">
       <div class="chat-msgs" id="chatMsgs"><div class="sub">Cargando mensajes...</div></div>
       <form id="chatF" style="display:flex;gap:8px">
@@ -464,9 +477,7 @@ async function openChat(adId) {
     const { data: ins, error: insErr } = await db.from("messages").insert([{ ad_id: activeChatId, sender_name: getAcc().name, body: txt }]).select().single();
     if (insErr) { alert("Error al enviar: " + insErr.message); $("chatTxt").value = txt; return; }
     const hint = $("emptyChatHint"); if (hint) hint.remove();
-    if (ins && !box.querySelector(`[data-msg-id="${ins.id}"]`)) {
-      appendMsgEl(box, ins);
-    }
+    if (ins && !box.querySelector(`[data-msg-id="${ins.id}"]`)) appendMsgEl(box, ins);
   };
 }
 
@@ -477,9 +488,7 @@ function listenAllMessages() {
       const m = payload.new;
       if (!m) return;
       const isMe = (m.sender_name || "").trim().toLowerCase() === getAcc().name.trim().toLowerCase();
-      if (!isMe && activeChatId !== String(m.ad_id)) {
-        $("msgDot").classList.add("show");
-      }
+      if (!isMe && activeChatId !== String(m.ad_id)) setUnread(unreadCount + 1);
     })
     .subscribe();
 }
@@ -491,9 +500,9 @@ function openPublish() {
       <div class="group"><label>Título *</label><input id="pT" required></div>
       <div class="group"><label>Categoría *</label>
         <select id="pCat" required>
-          <option value="Vehículos">🚗 Vehículos</option>
-          <option value="Inmobiliaria">🏠 Inmobiliaria</option>
-          <option value="Electrónica">📱 Electrónica</option>
+          <option value="Vehículos">🚗 Coches</option>
+          <option value="Inmobiliaria">🏠 Pisos</option>
+          <option value="Electrónica">📱 Móviles</option>
           <option value="Hogar">🛋️ Hogar</option>
           <option value="Moda">👕 Moda</option>
           <option value="Deportes">⚽ Deportes</option>
