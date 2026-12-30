@@ -3,167 +3,243 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#5b46e8">
+<meta name="theme-color" content="#7c5dfa">
+<meta name="description" content="Compra y vende artículos cerca de ti en toda España.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./1798547922186.png">
 <title>TusAnuncios España</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --primary:#5b46e8;--primary-dark:#4332c2;--primary-soft:#ece8ff;--primary-mist:#f8f7ff;
+  --p:#7c5dfa;--p-dark:#5d3ee0;--p-soft:#f1edff;--p-mist:#faf9ff;
   --teal:#0f8a7b;--mint:#e6f6f3;
-  --ink:#19162b;--muted:#65607d;--bg:#f6f5fc;--line:#e3dff5;
+  --ink:#1b1629;--muted:#68627d;--bg:#f6f5fc;--line:#e5e0f5;
   --gold:#f0b429;--danger:#c62828;--wa:#25D366;
-  --shadow:0 12px 32px rgba(67,50,194,.08)
+  --shadow:0 12px 32px rgba(93,62,224,.08)
 }
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:82px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:84px}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
 
-.top-bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{font-weight:900;font-size:21px;color:var(--primary-dark);margin:0;letter-spacing:-.5px}.brand span{color:var(--gold)}
-.btn{border:0;border-radius:12px;padding:9px 14px;font-weight:800;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
-.btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(91,70,232,.24)}
-.btn-primary:hover{background:var(--primary-dark)}
-.btn-soft{background:var(--primary-soft);color:var(--primary-dark)}
+.topbar{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{margin:0;font-size:22px;font-weight:900;letter-spacing:-.6px;color:var(--p-dark)}.brand span{color:var(--gold)}
+.actions-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:9px 14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--p);color:#fff;box-shadow:0 6px 16px rgba(124,93,250,.24)}
+.btn-p:hover{background:var(--p-dark)}
+.btn-soft{background:var(--p-soft);color:var(--p-dark)}
 .btn-teal{background:var(--teal);color:#fff}
 .btn-danger{background:#fee4e2;color:var(--danger)}
 .btn-wa{background:var(--wa);color:#fff}
 
-/* Página principal */
-#homePage{max-width:1160px;margin:0 auto;padding:14px 16px}
-.hero{padding:28px 24px;border-radius:22px;background:linear-gradient(125deg,#e6e0ff,#ffffff 58%,#e4f6f3);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px}
-.hero h1{margin:0 0 8px;font-size:clamp(24px,3.8vw,36px);color:var(--primary-dark);letter-spacing:-.8px}
-.hero p{margin:0 0 16px;color:var(--muted);max-width:620px;line-height:1.6}
-.search-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.search-row input{flex:1;min-width:170px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
-.filters button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:8px 14px;font-weight:700}
-.filters button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 16px rgba(25,22,43,.04)}
-.photo{height:178px;background:var(--primary-soft);display:grid;place-items:center;overflow:hidden;cursor:pointer}
-.photo img{width:100%;height:100%;object-fit:cover}
-.info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.price{font-size:20px;font-weight:900;color:var(--primary-dark)}
-.title{font-weight:750;cursor:pointer}
-.sub{color:var(--muted);font-size:13px}
-.actions{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
+.search-wrap{max-width:1180px;margin:0 auto;padding:0 16px 12px}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap}
+.searchbar input[type="search"]{flex:2;min-width:190px}
+.searchbar input[list="cities"]{flex:1;min-width:150px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:11px 13px;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,93,250,.14)}
 
-/* Cuenta */
-#accountPage{display:none;max-width:680px;margin:0 auto;padding:12px 14px}
-#accountPage.open{display:block}
+/* Home */
+.page{display:none}
+.page.active{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 32px}
+.hero{padding:28px 24px;border-radius:22px;background:linear-gradient(125deg,#ece7ff,#ffffff 60%,#e5f6f3);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:18px}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,3.8vw,36px);color:var(--p-dark);letter-spacing:-.7px}
+.hero p{margin:0 0 16px;color:var(--muted);max-width:640px;line-height:1.6}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 12px;flex-wrap:wrap}
+.sec-head h2{margin:0;font-size:20px}
+
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding-bottom:8px}
+.filters button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 13px;font-weight:750}
+.filters button.active{background:var(--p);border-color:var(--p);color:#fff}
+.tools select{width:auto;min-width:170px;padding:9px 12px}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 16px rgba(27,22,41,.04)}
+.photo{height:180px;background:var(--p-soft);position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.photo img,.photo video{width:100%;height:100%;object-fit:cover}
+.fav{position:absolute;top:8px;left:8px;border:0;width:34px;height:34px;border-radius:50%;background:#ffffffee;font-size:16px}
+.badge-cnt{position:absolute;right:8px;bottom:8px;background:#1b1629cc;color:#fff;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:750}
+.info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.price{font-size:20px;font-weight:900;color:var(--p-dark)}
+.title{font-weight:800;cursor:pointer;line-height:1.35}
+.meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:12px}
+.phone-box{background:var(--p-mist);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:12px;font-weight:800;color:var(--p-dark)}
+.tag{align-self:flex-start;background:var(--mint);color:var(--teal);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}
+.desc{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-actions{margin-top:auto;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card-actions .btn{padding:8px;font-size:12px}
+.card-actions .btn-teal{grid-column:1/-1}
+.status{color:var(--p-dark);font-size:13px;min-height:18px;margin-bottom:10px}
+.empty{background:#fff;border:1px dashed #cfc5f5;border-radius:18px;text-align:center;padding:40px 16px;color:var(--muted)}
+
+/* Cuenta (estilo lista limpio + Perfil & Settings) */
+.acc-wrap{max-width:700px;margin:0 auto;padding:14px 14px 28px}
 .profile-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;cursor:pointer;box-shadow:var(--shadow)}
 .profile-left{display:flex;align-items:center;gap:14px}
-.avatar{width:64px;height:64px;border-radius:50%;background:var(--primary-soft);border:2px solid #c9c0ff;color:var(--primary-dark);display:grid;place-items:center;font-size:24px;font-weight:900;overflow:hidden;flex:0 0 auto}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--p-soft);border:2px solid #d5cbff;color:var(--p-dark);display:grid;place-items:center;font-size:24px;font-weight:900;overflow:hidden;flex:0 0 auto}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .name-row{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:900}
-.check{width:20px;height:20px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;display:inline-grid;place-items:center}
-.stars{color:#f0b429;font-size:14px}
+.check{width:20px;height:20px;border-radius:50%;background:var(--p);color:#fff;font-size:12px;display:inline-grid;place-items:center}
+.stars{color:var(--gold);font-size:14px}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
 .menu-box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
-.menu-item{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-size:16px;font-weight:650;color:var(--ink)}
+.menu-item{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-size:15px;font-weight:700;color:var(--ink)}
 .menu-item:last-child{border-bottom:0}
-.menu-item:hover{background:var(--primary-mist)}
-.menu-left{display:flex;align-items:center;gap:14px}
-.menu-ico{width:26px;text-align:center;font-size:19px;color:var(--primary)}
-.chev{color:#9b95b5;font-size:21px}
-.pill-new{background:var(--teal);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.menu-item:hover{background:var(--p-mist)}
+.menu-left{display:flex;align-items:center;gap:12px}
+.chev{color:#9a92b8;font-size:21px}
+.pill{background:var(--teal);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
 
-/* Bottom Nav */
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.98);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px}
-.bnav{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;padding:4px}
-.bnav.active{color:var(--primary-dark)}
+/* Bottom nav */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.98);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px}
+.bnav{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:750;padding:4px;position:relative}
+.bnav.active{color:var(--p-dark)}
+.dot{position:absolute;top:3px;right:25%;width:9px;height:9px;border-radius:50%;background:var(--danger);display:none}
+.dot.show{display:block}
 
 /* Modal */
-.modal{display:none;position:fixed;inset:0;z-index:40;background:rgba(25,22,43,.58);padding:14px;overflow:auto}.modal.open{display:block}
-.box{max-width:620px;margin:20px auto;background:#fff;border-radius:20px;padding:18px;border:1px solid var(--line)}
+.modal{display:none;position:fixed;inset:0;z-index:45;background:rgba(27,22,41,.58);padding:14px;overflow:auto}.modal.open{display:block}
+.box{max-width:640px;margin:20px auto;background:#fff;border-radius:20px;padding:18px;border:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.head h2{margin:0;font-size:19px}
-.close{border:0;background:var(--primary-soft);color:var(--primary-dark);border-radius:10px;padding:5px 11px;font-size:22px}
+.close{border:0;background:var(--p-soft);color:var(--p-dark);border-radius:10px;padding:5px 11px;font-size:22px}
 .group{margin-bottom:11px}.group label{display:block;font-size:13px;font-weight:800;margin-bottom:5px}
-.group input,.group select,.group textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;color:var(--ink)}
-.list-card{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--primary-mist)}
+textarea{min-height:95px;resize:vertical}
+.list-card{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--p-mist)}
 .switch-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .chat-box{display:flex;flex-direction:column;height:360px}
 .chat-msgs{flex:1;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .msg{max-width:82%;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);align-self:flex-start}
-.msg.me{background:var(--primary-soft);border-color:#c9c0ff;align-self:flex-end}
+.msg.me{background:var(--p-soft);border-color:#d5cbff;align-self:flex-end}
 
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:135px}}
+@media(max-width:620px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .photo{height:138px}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .actions-top .btn-soft{display:none}
+}
 </style>
 </head>
 <body>
 
-<header class="top-bar">
-  <h1 class="brand" id="topTitle">Tus<span>Anuncios</span></h1>
-  <div style="display:flex;gap:8px">
-    <button class="btn btn-soft" type="button" onclick="goTab('account')">👤 Cuenta</button>
-    <button class="btn btn-primary" type="button" onclick="openPublish()">＋ Vender</button>
+<header class="topbar">
+  <div class="topbar-in">
+    <h1 class="brand" id="topTitle">Tus<span>Anuncios</span></h1>
+    <div class="actions-top">
+      <button class="btn btn-soft" type="button" onclick="goTab('account')">👤 Cuenta</button>
+      <button class="btn btn-p" type="button" onclick="openPublish()">＋ Publicar</button>
+    </div>
+  </div>
+  <div class="search-wrap" id="searchWrap">
+    <div class="searchbar">
+      <input id="qInput" type="search" placeholder="¿Qué estás buscando?">
+      <input id="cInput" list="cities" placeholder="Todas las ciudades">
+      <button class="btn btn-p" type="button" onclick="saveSearch();renderAds()">Buscar</button>
+    </div>
   </div>
 </header>
 
-<main id="homePage">
-  <section class="hero">
-    <h1>Compra y vende cerca de ti</h1>
-    <p>Encuentra oportunidades reales en toda España con contacto directo por WhatsApp y chat interno.</p>
-    <button class="btn btn-primary" type="button" onclick="openPublish()">Publicar gratis ＋</button>
-  </section>
+<!-- Página principal (تظهر مباشرة عند refresh) -->
+<main class="page active" id="page-search">
+  <div class="wrap">
+    <section class="hero">
+      <h1>Compra y vende cerca de ti</h1>
+      <p>Encuentra oportunidades reales en toda España con contacto directo por WhatsApp y chat interno.</p>
+      <button class="btn btn-p" type="button" onclick="openPublish()">Publicar gratis ＋</button>
+    </section>
 
-  <div class="search-row">
-    <input id="qInput" type="search" placeholder="¿Qué estás buscando?">
-    <input id="cInput" placeholder="Ciudad">
-    <button class="btn btn-primary" type="button" onclick="saveSearch();renderAds()">Buscar</button>
-  </div>
-  <div class="filters" id="catBar">
-    <button class="active" data-cat="Todos">Todos</button>
-    <button data-cat="Vehículos">🚗 Vehículos</button>
-    <button data-cat="Inmobiliaria">🏠 Inmobiliaria</button>
-    <button data-cat="Electrónica">📱 Electrónica</button>
-    <button data-cat="Hogar">🛋️ Hogar</button>
-    <button data-cat="Moda">👕 Moda</button>
-    <button data-cat="Otros">📦 Otros</button>
-  </div>
-  <div class="sub" id="adsStatus" style="margin-bottom:10px"></div>
-  <div class="grid" id="adsGrid"></div>
-</main>
+    <div class="sec-head"><h2>Explora por categorías</h2></div>
+    <nav class="filters" id="catBar">
+      <button class="active" data-cat="Todos">Todos</button>
+      <button data-cat="Vehículos">🚗 Vehículos</button>
+      <button data-cat="Inmobiliaria">🏠 Inmobiliaria</button>
+      <button data-cat="Electrónica">📱 Electrónica</button>
+      <button data-cat="Hogar">🛋️ Hogar</button>
+      <button data-cat="Moda">👕 Moda</button>
+      <button data-cat="Deportes">⚽ Deportes</button>
+      <button data-cat="Empleo">💼 Empleo</button>
+      <button data-cat="Servicios">🛠️ Servicios</button>
+      <button data-cat="Animales">🐾 Animales</button>
+      <button data-cat="Otros">📦 Otros</button>
+    </nav>
 
-<section id="accountPage">
-  <div class="profile-card" onclick="openProfile()">
-    <div class="profile-left">
-      <div class="avatar" id="pAvatar">I</div>
-      <div>
-        <div class="name-row"><span id="pName">ismael</span><span class="check" id="pCheck">✓</span></div>
-        <div class="stars">☆☆☆☆☆ <span class="sub">(0 Valoraciones)</span></div>
-        <div class="sub" id="pEmail">soufianjadil1989@gmail.com</div>
+    <div class="sec-head">
+      <h2 id="adsHeading">Últimos anuncios</h2>
+      <div class="tools">
+        <select id="sort">
+          <option value="new">Más recientes</option>
+          <option value="low">Precio: menor a mayor</option>
+          <option value="high">Precio: mayor a menor</option>
+        </select>
       </div>
     </div>
-    <span class="chev">›</span>
-  </div>
 
-  <div class="menu-box">
-    <button class="menu-item" type="button" onclick="openSection('ads')"><span class="menu-left"><span class="menu-ico">📋</span><span>Mis anuncios</span></span><span class="chev">›</span></button>
-    <button class="menu-item" type="button" onclick="openSection('searches')"><span class="menu-left"><span class="menu-ico">🔔</span><span>Mis búsquedas</span></span><span class="chev">›</span></button>
-    <button class="menu-item" type="button" onclick="openSection('credits')"><span class="menu-left"><span class="menu-ico">Ⓜ️</span><span>Mis créditos</span></span><span class="chev">›</span></button>
-    <button class="menu-item" type="button" onclick="openSection('wallet')"><span class="menu-left"><span class="menu-ico">👛</span><span>Mi monedero</span></span><span style="display:flex;align-items:center;gap:8px"><span class="pill-new">🏷️ Nuevo</span><span class="chev">›</span></span></button>
-    <button class="menu-item" type="button" onclick="openSection('shipping')"><span class="menu-left"><span class="menu-ico">📦</span><span>Mis envíos</span></span><span class="chev">›</span></button>
+    <div class="status" id="adsStatus"></div>
+    <section class="grid" id="adsGrid"></section>
+    <div class="empty" id="empty" hidden></div>
   </div>
+</main>
 
-  <div class="menu-box">
-    <button class="menu-item" type="button" onclick="openSection('pro')"><span class="menu-left"><span class="menu-ico">🏪</span><span>¿Eres profesional?</span></span><span class="chev">›</span></button>
-    <button class="menu-item" type="button" onclick="openSection('blog')"><span class="menu-left"><span class="menu-ico">📄</span><span>Nuestro blog</span></span><span class="chev">›</span></button>
-    <button class="menu-item" type="button" onclick="openSection('car')"><span class="menu-left"><span class="menu-ico">🏷️</span><span>Descuentos para tu coche</span></span><span class="chev">›</span></button>
-  </div>
-
-  <div class="menu-box">
-    <button class="menu-item" type="button" onclick="openSettings()"><span class="menu-left"><span class="menu-ico">⚙️</span><span>Ajustes</span></span><span class="chev">›</span></button>
-    <button class="menu-item" type="button" onclick="openSection('terms')"><span class="menu-left"><span class="menu-ico">ⓘ</span><span>Términos y condiciones</span></span><span class="chev">›</span></button>
-    <button class="menu-item" type="button" onclick="openSection('help')"><span class="menu-left"><span class="menu-ico">?</span><span>Ayuda</span></span><span class="chev">›</span></button>
+<!-- Guardado -->
+<section class="page" id="page-saved">
+  <div class="wrap">
+    <div class="sec-head"><h2>Anuncios guardados</h2></div>
+    <section class="grid" id="savedGrid"></section>
+    <div class="empty" id="savedEmpty" hidden>No tienes anuncios guardados todavía.</div>
   </div>
 </section>
+
+<!-- Cuenta (قائمة كاملة مثل الصورة + Perfil & Ajustes) -->
+<section class="page" id="page-account">
+  <div class="acc-wrap">
+    <div class="profile-card" onclick="openProfile()">
+      <div class="profile-left">
+        <div class="avatar" id="pAvatar">I</div>
+        <div>
+          <div class="name-row"><span id="pName">ismael</span><span class="check" id="pCheck">✓</span></div>
+          <div class="stars">☆☆☆☆☆ <span class="sub">(0 Valoraciones)</span></div>
+          <div class="sub" id="pEmail">soufianjadil1989@gmail.com</div>
+        </div>
+      </div>
+      <span class="chev">›</span>
+    </div>
+
+    <div class="menu-box">
+      <button class="menu-item" type="button" onclick="openSection('ads')"><span class="menu-left"><span>📋</span><span>Mis anuncios</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('searches')"><span class="menu-left"><span>🔔</span><span>Mis búsquedas</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('credits')"><span class="menu-left"><span>Ⓜ️</span><span>Mis créditos</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('wallet')"><span class="menu-left"><span>👛</span><span>Mi monedero</span></span><span style="display:flex;align-items:center;gap:8px"><span class="pill">Nuevo</span><span class="chev">›</span></span></button>
+      <button class="menu-item" type="button" onclick="openSection('shipping')"><span class="menu-left"><span>📦</span><span>Mis envíos</span></span><span class="chev">›</span></button>
+    </div>
+
+    <div class="menu-box">
+      <button class="menu-item" type="button" onclick="openSection('pro')"><span class="menu-left"><span>🏪</span><span>¿Eres profesional?</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('blog')"><span class="menu-left"><span>📄</span><span>Nuestro blog</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('car')"><span class="menu-left"><span>🏷️</span><span>Descuentos para tu coche</span></span><span class="chev">›</span></button>
+    </div>
+
+    <div class="menu-box">
+      <button class="menu-item" type="button" onclick="openSettings()"><span class="menu-left"><span>⚙️</span><span>Ajustes</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('terms')"><span class="menu-left"><span>ⓘ</span><span>Términos y condiciones</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('help')"><span class="menu-left"><span>?</span><span>Ayuda</span></span><span class="chev">›</span></button>
+    </div>
+  </div>
+</section>
+
+<datalist id="cities">
+  <option>Madrid</option><option>Barcelona</option><option>Valencia</option><option>Sevilla</option>
+  <option>Murcia</option><option>Alicante</option><option>Málaga</option><option>Bilbao</option>
+  <option>Zaragoza</option><option>Granada</option><option>Córdoba</option><option>Cartagena</option>
+</datalist>
 
 <nav class="bottom-nav">
   <button class="bnav active" id="nav-search" type="button" onclick="goTab('search')"><span>🔍</span><span>Buscar</span></button>
   <button class="bnav" id="nav-saved" type="button" onclick="goTab('saved')"><span>♡</span><span>Guardado</span></button>
   <button class="bnav" type="button" onclick="openPublish()"><span>＋</span><span>Vender</span></button>
-  <button class="bnav" type="button" onclick="openSection('messages')"><span>💬</span><span>Mensajes</span></button>
+  <button class="bnav" type="button" onclick="openSection('messages')"><span class="dot" id="msgDot"></span><span>💬</span><span>Mensajes</span></button>
   <button class="bnav" id="nav-account" type="button" onclick="goTab('account')"><span>👤</span><span>Cuenta</span></button>
 </nav>
 
@@ -180,7 +256,7 @@ const SUPABASE_KEY = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
 const STORAGE_BUCKET = "ad-images";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-let ads = [], activeCat = "Todos", currentTab = "search", chatChannel = null, activeChatId = null;
+let ads = [], activeCat = "Todos", chatChannel = null, activeChatId = null;
 const $ = id => document.getElementById(id);
 
 function getAcc() {
@@ -209,20 +285,20 @@ function renderProfile() {
   $("pCheck").style.display = a.verified ? "inline-grid" : "none";
   $("pAvatar").innerHTML = a.avatar ? `<img src="${a.avatar}" alt="">` : (a.name[0] || "I").toUpperCase();
 }
+
 function goTab(tab) {
-  currentTab = tab;
-  ["search","saved","account"].forEach(t => $("nav-"+t).classList.toggle("active", t === tab));
-  const isAcc = tab === "account";
-  $("accountPage").classList.toggle("open", isAcc);
-  $("homePage").style.display = isAcc ? "none" : "block";
-  $("topTitle").innerHTML = isAcc ? "Cuenta" : (tab === "saved" ? "Guardado" : "Tus<span>Anuncios</span>");
-  if (!isAcc) renderAds();
+  ["search","saved","account"].forEach(t => {
+    $("page-" + t).classList.toggle("active", t === tab);
+    $("nav-" + t).classList.toggle("active", t === tab);
+  });
+  $("searchWrap").style.display = tab === "search" ? "block" : "none";
+  $("topTitle").innerHTML = tab === "account" ? "Cuenta" : (tab === "saved" ? "Guardado" : "Tus<span>Anuncios</span>");
+  if (tab === "saved") renderSaved();
+  if (tab === "search") renderAds();
 }
+
 function openModal(title, html) { $("modalTitle").textContent = title; $("modalBody").innerHTML = html; $("modal").classList.add("open"); }
-function closeModal() {
-  $("modal").classList.remove("open");
-  if (chatChannel && db) { db.removeChannel(chatChannel); chatChannel = null; }
-}
+function closeModal() { $("modal").classList.remove("open"); if (chatChannel && db) { db.removeChannel(chatChannel); chatChannel = null; } }
 $("modal").addEventListener("click", e => { if (e.target === $("modal")) closeModal(); });
 
 function openProfile() {
@@ -234,7 +310,7 @@ function openProfile() {
       <div class="group"><label>Teléfono / WhatsApp</label><input id="fP" value="${a.phone}"></div>
       <div class="group"><label>Ciudad</label><input id="fC" value="${a.city}"></div>
       <div class="group"><label>URL foto</label><input id="fA" value="${a.avatar}"></div>
-      <button class="btn btn-primary" style="width:100%" type="submit">Guardar</button>
+      <button class="btn btn-p" style="width:100%" type="submit">Guardar</button>
     </form>`);
   $("pfForm").onsubmit = e => {
     e.preventDefault();
@@ -247,13 +323,14 @@ function openProfile() {
     saveAcc(d); closeModal();
   };
 }
+
 function openSettings() {
   const a = getAcc();
   openModal("Ajustes", `
     <div class="switch-row"><span>Check verificado</span><input type="checkbox" id="sV" ${a.verified?"checked":""} style="width:auto"></div>
     <div class="switch-row"><span>Alertas</span><input type="checkbox" id="sA" ${a.alerts?"checked":""} style="width:auto"></div>
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="btn btn-primary" onclick="saveSet()">Guardar</button>
+      <button class="btn btn-p" onclick="saveSet()">Guardar</button>
       <button class="btn btn-danger" onclick="localStorage.clear();renderProfile();closeModal()">Borrar datos</button>
     </div>`);
 }
@@ -266,13 +343,14 @@ async function openSection(key) {
     const mine = digits ? ads.filter(x => String(x.phone||"").replace(/\D/g,"").endsWith(digits)) : [];
     openModal("Mis anuncios", mine.length ? mine.map(x => `<div class="list-card"><div><strong>${x.title}</strong><div class="sub">${x.price} € · ${x.city}</div></div><button class="btn btn-danger" onclick="delAd('${x.id}')">Borrar</button></div>`).join("") : `<p class="sub">Añade tu teléfono en Editar perfil para ver tus anuncios.</p>`);
   } else if (key === "wallet") {
-    openModal("Mi monedero", `<p>Saldo: <strong>${a.wallet} €</strong></p><button class="btn btn-primary" onclick="addBal(10,0);openSection('wallet')">+ 10 €</button>`);
+    openModal("Mi monedero", `<p>Saldo: <strong>${a.wallet} €</strong></p><button class="btn btn-p" onclick="addBal(10,0);openSection('wallet')">+ 10 €</button>`);
   } else if (key === "credits") {
-    openModal("Mis créditos", `<p>Créditos: <strong>${a.credits}</strong></p><button class="btn btn-primary" onclick="addBal(0,5);openSection('credits')">+ 5 créditos</button>`);
+    openModal("Mis créditos", `<p>Créditos: <strong>${a.credits}</strong></p><button class="btn btn-p" onclick="addBal(0,5);openSection('credits')">+ 5 créditos</button>`);
   } else if (key === "searches") {
     const s = JSON.parse(localStorage.getItem("ta_srch")||"[]");
     openModal("Mis búsquedas", s.length ? s.map(x => `<div class="list-card">${x.q||"Todo"} · ${x.c||"España"}</div>`).join("") : `<p class="sub">Sin búsquedas guardadas.</p>`);
   } else if (key === "messages") {
+    $("msgDot").classList.remove("show");
     const { data } = db ? await db.from("messages").select("*").order("created_at",{ascending:false}).limit(30) : {data:[]};
     openModal("Mensajes", (data&&data.length) ? data.map(m => `<div class="list-card"><div><strong>${m.sender_name}</strong><div class="sub">${m.body}</div></div><button class="btn btn-teal" onclick="openChat('${m.ad_id}')">Abrir</button></div>`).join("") : `<p class="sub">Sin mensajes.</p>`);
   } else {
@@ -289,8 +367,8 @@ async function openChat(adId) {
     <div class="chat-box">
       <div class="chat-msgs" id="chatMsgs">Cargando...</div>
       <form id="chatF" style="display:flex;gap:8px">
-        <input id="chatTxt" required placeholder="Escribe un mensaje..." style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:11px">
-        <button class="btn btn-primary" type="submit">Enviar</button>
+        <input id="chatTxt" required placeholder="Escribe un mensaje...">
+        <button class="btn btn-p" type="submit">Enviar</button>
       </form>
     </div>`);
   const { data } = await db.from("messages").select("*").eq("ad_id", activeChatId).order("created_at",{ascending:true});
@@ -320,13 +398,13 @@ function openPublish() {
   openModal("Publicar anuncio", `
     <form id="pubForm">
       <div class="group"><label>Título *</label><input id="pT" required></div>
-      <div class="group"><label>Categoría *</label><select id="pCat" required><option>Vehículos</option><option>Inmobiliaria</option><option>Electrónica</option><option>Hogar</option><option>Moda</option><option>Otros</option></select></div>
+      <div class="group"><label>Categoría *</label><select id="pCat" required><option>Vehículos</option><option>Inmobiliaria</option><option>Electrónica</option><option>Hogar</option><option>Moda</option><option>Deportes</option><option>Empleo</option><option>Servicios</option><option>Animales</option><option>Otros</option></select></div>
       <div class="group"><label>Precio (€) *</label><input id="pPr" type="number" required></div>
       <div class="group"><label>Ciudad *</label><input id="pCi" value="${a.city}" required></div>
       <div class="group"><label>Teléfono *</label><input id="pPh" value="${a.phone}" required></div>
       <div class="group"><label>Descripción *</label><textarea id="pDe" required></textarea></div>
       <div class="group"><label>Foto</label><input id="pFi" type="file" accept="image/*"></div>
-      <button class="btn btn-primary" style="width:100%" type="submit">Publicar</button>
+      <button class="btn btn-p" style="width:100%" type="submit">Publicar</button>
     </form>`);
   $("pubForm").onsubmit = async e => {
     e.preventDefault();
@@ -344,30 +422,66 @@ function openPublish() {
 }
 
 function getSaved(){try{return JSON.parse(localStorage.getItem("ta_saved")||"[]");}catch{return[];}}
-function toggleSave(id){const s=new Set(getSaved());const k=String(id);s.has(k)?s.delete(k):s.add(k);localStorage.setItem("ta_saved",JSON.stringify([...s]));renderAds();}
+function toggleSave(id){const s=new Set(getSaved());const k=String(id);s.has(k)?s.delete(k):s.add(k);localStorage.setItem("ta_saved",JSON.stringify([...s]));renderAds();renderSaved();}
 function saveSearch(){const q=$("qInput").value.trim(),c=$("cInput").value.trim();if(!q&&!c)return;const s=JSON.parse(localStorage.getItem("ta_srch")||"[]");s.unshift({q,c});localStorage.setItem("ta_srch",JSON.stringify(s.slice(0,15)));}
+
+function cardHtml(a, saved) {
+  const img = (Array.isArray(a.image_urls)&&a.image_urls[0]) || a.image_url || "";
+  const wa = String(a.phone||"").replace(/\D/g,"");
+  const isFav = saved.has(String(a.id));
+  return `
+    <article class="card">
+      <div class="photo">
+        ${img ? `<img src="${img}" alt="">` : "🛍️"}
+        <button class="fav" type="button" onclick="toggleSave('${a.id}')">${isFav ? "❤️" : "♡"}</button>
+      </div>
+      <div class="info">
+        <div class="price">${Number(a.price||0).toLocaleString("es-ES")} €</div>
+        <div class="title">${a.title || ""}</div>
+        <div class="meta"><span>📍 ${a.city || ""}</span></div>
+        <div class="phone-box">📞 ${a.phone || "Sin teléfono"}</div>
+        <span class="tag">${a.category || "Otros"}</span>
+        <p class="desc">${a.description || ""}</p>
+        <div class="card-actions">
+          ${wa ? `<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa.length===9?"34"+wa:wa}">WhatsApp</a>` : ""}
+          ${a.phone ? `<a class="btn btn-soft" href="tel:${a.phone}">Llamar</a>` : ""}
+          <button class="btn btn-teal" type="button" onclick="openChat('${a.id}')">✉️ Chat interno</button>
+        </div>
+      </div>
+    </article>`;
+}
 
 async function loadAds() {
   if (!db) return;
+  $("adsStatus").textContent = "Cargando anuncios...";
   const { data, error } = await db.from("ads").select("*").order("created_at",{ascending:false});
-  if (error) { $("adsStatus").textContent = error.message; return; }
+  if (error) { $("adsStatus").textContent = "Error: " + error.message; return; }
   ads = data || [];
-  $("adsStatus").textContent = ads.length + " anuncio(s)";
+  $("adsStatus").textContent = ads.length + " anuncio(s) disponibles.";
   renderAds();
+  renderSaved();
 }
+
 function renderAds() {
   const q = ($("qInput")?.value||"").toLowerCase(), c = ($("cInput")?.value||"").toLowerCase();
   const saved = new Set(getSaved());
-  const list = ads.filter(a => {
-    if (currentTab === "saved" && !saved.has(String(a.id))) return false;
+  let list = ads.filter(a => {
     if (activeCat !== "Todos" && a.category !== activeCat) return false;
-    return `${a.title||""} ${a.city||""}`.toLowerCase().includes(q) && String(a.city||"").toLowerCase().includes(c);
+    return `${a.title||""} ${a.description||""} ${a.city||""}`.toLowerCase().includes(q) && String(a.city||"").toLowerCase().includes(c);
   });
-  $("adsGrid").innerHTML = list.map(a => {
-    const img = (Array.isArray(a.image_urls)&&a.image_urls[0]) || a.image_url || "";
-    const wa = String(a.phone||"").replace(/\D/g,"");
-    return `<article class="card"><div class="photo">${img?`<img src="${img}">`:"🛍️"}</div><div class="info"><div class="price">${a.price} €</div><div class="title">${a.title}</div><div class="sub">📍 ${a.city}</div><div class="actions"><button class="btn btn-soft" onclick="toggleSave('${a.id}')">${saved.has(String(a.id))?"❤️":"♡"}</button>${wa?`<a class="btn btn-wa" target="_blank" href="https://wa.me/${wa.length===9?"34"+wa:wa}">WA</a>`:""}<button class="btn btn-teal" onclick="openChat('${a.id}')">Chat</button></div></div></article>`;
-  }).join("");
+  const sort = $("sort").value;
+  if (sort === "low") list.sort((a,b)=>(Number(a.price)||0)-(Number(b.price)||0));
+  if (sort === "high") list.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+  $("adsGrid").innerHTML = list.map(a => cardHtml(a, saved)).join("");
+  $("empty").hidden = list.length > 0;
+  if (!list.length) $("empty").innerHTML = "<strong>No hay anuncios que coincidan</strong>";
+}
+
+function renderSaved() {
+  const saved = new Set(getSaved());
+  const list = ads.filter(a => saved.has(String(a.id)));
+  $("savedGrid").innerHTML = list.map(a => cardHtml(a, saved)).join("");
+  $("savedEmpty").hidden = list.length > 0;
 }
 
 $("catBar").addEventListener("click", e => {
@@ -378,6 +492,7 @@ $("catBar").addEventListener("click", e => {
 });
 $("qInput").addEventListener("input", renderAds);
 $("cInput").addEventListener("input", renderAds);
+$("sort").addEventListener("change", renderAds);
 
 renderProfile();
 goTab("search");
