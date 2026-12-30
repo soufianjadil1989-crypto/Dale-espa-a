@@ -122,7 +122,7 @@ textarea{min-height:95px;resize:vertical}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .photo{height:138px}
   .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .actions-top .btn-soft{display:none}
+  .actions-top .btn-cuenta{display:none}
 }
 </style>
 </head>
@@ -132,11 +132,11 @@ textarea{min-height:95px;resize:vertical}
   <div class="topbar-in">
     <h1 class="brand" id="topTitle">Tus<span>Anuncios</span></h1>
     <div class="actions-top">
-      <button class="btn btn-soft" type="button" onclick="goTab('account')">
+      <button class="btn btn-soft btn-cuenta" type="button" onclick="goTab('account')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
         Cuenta
       </button>
-      <button class="btn btn-soft" id="installBtn" type="button" hidden onclick="installApp()">
+      <button class="btn btn-soft" id="installBtn" type="button" onclick="installApp()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
         Instalar app
       </button>
@@ -585,20 +585,31 @@ function renderSaved() {
   $("savedEmpty").hidden = list.length > 0;
 }
 
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+function setInstallVisible(show) {
+  if ($("installBtn")) $("installBtn").hidden = !show;
+  if ($("heroInstallBtn")) $("heroInstallBtn").hidden = !show;
+}
+if (isStandalone) setInstallVisible(false);
+
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredPrompt = e;
-  if ($("installBtn")) $("installBtn").hidden = false;
+  setInstallVisible(true);
+});
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  setInstallVisible(false);
 });
 async function installApp() {
-  if (!deferredPrompt) {
-    alert("من قائمة المتصفح (⋮) اختار: Instalar aplicación / Añadir a pantalla de inicio");
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    setInstallVisible(false);
     return;
   }
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  if ($("installBtn")) $("installBtn").hidden = true;
+  alert("افتح قائمة المتصفح (⋮) ثم اختر: Instalar aplicación أو Añadir a pantalla de inicio.");
 }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
