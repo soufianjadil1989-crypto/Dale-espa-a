@@ -3,24 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#1e3a5f">
 <title>TusAnuncios</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --brand:#1d4ed8;
-  --brand-dark:#1e3a8a;
-  --accent:#ea580c;
-  --accent-dark:#c2410c;
-  --soft:#eff6ff;
-  --warm:#fff7ed;
-  --ink:#0f172a;
-  --muted:#475569;
-  --bg:#f8fafc;
-  --line:#cbd5e1;
-  --danger:#dc2626;
-  --wa:#16a34a;
-  --shadow:0 12px 28px rgba(15,23,42,.08)
+  --navy:#1e3a5f;
+  --navy-dark:#142842;
+  --teal:#0f766e;
+  --teal-dark:#0b5953;
+  --soft:#e8eef5;
+  --mist:#f6f8fb;
+  --ink:#17202a;
+  --muted:#5c6b7a;
+  --bg:#f2f5f8;
+  --line:#d8e1ea;
+  --amber:#c27803;
+  --danger:#b42318;
+  --wa:#1f9d55;
+  --shadow:0 10px 26px rgba(20,40,66,.07)
 }
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:84px}
@@ -28,15 +29,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 
 .topbar{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topbar-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{margin:0;font-size:22px;font-weight:900;letter-spacing:-.5px;color:var(--brand-dark)}.brand span{color:var(--accent)}
+.brand{margin:0;font-size:22px;font-weight:900;letter-spacing:-.5px;color:var(--navy)}.brand span{color:var(--teal)}
 .actions-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{border:0;border-radius:11px;padding:9px 14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn-brand{background:var(--brand);color:#fff}
-.btn-brand:hover{background:var(--brand-dark)}
-.btn-accent{background:var(--accent);color:#fff}
-.btn-accent:hover{background:var(--accent-dark)}
-.btn-soft{background:var(--soft);color:var(--brand-dark)}
-.btn-danger{background:#fee2e2;color:var(--danger)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy-dark)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:var(--teal-dark)}
+.btn-soft{background:var(--soft);color:var(--navy)}
+.btn-danger{background:#fee4e2;color:var(--danger)}
 .btn-wa{background:var(--wa);color:#fff}
 
 .search-wrap{max-width:1180px;margin:0 auto;padding:0 16px 12px}
@@ -44,75 +45,75 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .searchbar input[type="search"]{flex:2;min-width:180px}
 .searchbar input[list="cities"]{flex:1;min-width:140px}
 input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:11px 13px;color:var(--ink);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.15)}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,58,95,.12)}
 
 .page{display:none}
 .page.active{display:block}
 .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 32px}
-.hero{padding:26px 22px;border-radius:20px;background:linear-gradient(125deg,#dbeafe,#ffffff 58%,#ffedd5);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px}
-.hero h1{margin:0 0 8px;font-size:clamp(24px,3.8vw,34px);color:var(--brand-dark)}
+.hero{padding:26px 22px;border-radius:20px;background:linear-gradient(125deg,#e4ecf5,#ffffff 62%,#e3f2f0);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,3.8vw,34px);color:var(--navy-dark)}
 .hero p{margin:0 0 14px;color:var(--muted);max-width:640px;line-height:1.6}
 .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
-.sec-head h2{margin:0;font-size:19px;color:var(--ink)}
+.sec-head h2{margin:0;font-size:19px;color:var(--navy-dark)}
 
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding-bottom:8px}
-.filters button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 13px;font-weight:750;text-align:center}
-.filters button.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding-bottom:8px}
+.filters button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:9px 13px;font-weight:750;text-align:center}
+.filters button.active{background:var(--navy);border-color:var(--navy);color:#fff}
 .tools select{width:auto;min-width:170px;padding:9px 12px}
 
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(23,32,42,.04)}
 .photo{height:178px;background:var(--soft);position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 .photo img,.photo video{width:100%;height:100%;object-fit:cover}
 .fav{position:absolute;top:8px;left:8px;border:0;width:34px;height:34px;border-radius:50%;background:#ffffffee;font-size:16px}
 .info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.price{font-size:20px;font-weight:900;color:var(--accent-dark)}
+.price{font-size:20px;font-weight:900;color:var(--teal-dark)}
 .title{font-weight:800;cursor:pointer;line-height:1.35}
 .meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:12px}
-.phone-box{background:var(--warm);border:1px solid #fed7aa;border-radius:9px;padding:6px 9px;font-size:12px;font-weight:800;color:var(--accent-dark)}
-.tag{align-self:flex-start;background:var(--soft);color:var(--brand-dark);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}
+.phone-box{background:var(--mist);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:12px;font-weight:800;color:var(--navy)}
+.tag{align-self:flex-start;background:var(--soft);color:var(--navy);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}
 .desc{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-actions{margin-top:auto;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .card-actions .btn{padding:8px;font-size:12px}
-.card-actions .btn-brand{grid-column:1/-1}
+.card-actions .btn-teal{grid-column:1/-1}
 .status{color:var(--muted);font-size:13px;min-height:18px;margin-bottom:10px}
 .empty{background:#fff;border:1px dashed var(--line);border-radius:16px;text-align:center;padding:36px 16px;color:var(--muted)}
 
 .acc-wrap{max-width:700px;margin:0 auto;padding:14px 14px 28px}
 .profile-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;cursor:pointer;box-shadow:var(--shadow)}
 .profile-left{display:flex;align-items:center;gap:14px}
-.avatar{width:64px;height:64px;border-radius:50%;background:var(--soft);border:2px solid #93c5fd;color:var(--brand-dark);display:grid;place-items:center;font-size:24px;font-weight:900;overflow:hidden;flex:0 0 auto}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--soft);border:2px solid #c5d4e6;color:var(--navy);display:grid;place-items:center;font-size:24px;font-weight:900;overflow:hidden;flex:0 0 auto}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .name-row{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:900}
-.check{width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;display:inline-grid;place-items:center}
-.stars{color:var(--accent);font-size:14px}
+.check{width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;display:inline-grid;place-items:center}
+.stars{color:var(--amber);font-size:14px}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .menu-box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}
 .menu-item{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font-size:15px;font-weight:700;color:var(--ink)}
 .menu-item:last-child{border-bottom:0}
-.menu-item:hover{background:var(--soft)}
+.menu-item:hover{background:var(--mist)}
 .menu-left{display:flex;align-items:center;gap:12px}
-.chev{color:#94a3b8;font-size:21px}
-.pill{background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
+.chev{color:#8fa0b2;font-size:21px}
+.pill{background:var(--teal);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
 
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.98);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px}
 .bnav{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:750;padding:4px;position:relative}
-.bnav.active{color:var(--brand)}
+.bnav.active{color:var(--navy)}
 .dot{position:absolute;top:3px;right:25%;width:9px;height:9px;border-radius:50%;background:var(--danger);display:none}
 .dot.show{display:block}
 
-.modal{display:none;position:fixed;inset:0;z-index:45;background:rgba(15,23,42,.58);padding:14px;overflow:auto}.modal.open{display:block}
+.modal{display:none;position:fixed;inset:0;z-index:45;background:rgba(20,40,66,.55);padding:14px;overflow:auto}.modal.open{display:block}
 .box{max-width:640px;margin:20px auto;background:#fff;border-radius:18px;padding:18px;border:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.head h2{margin:0;font-size:19px}
-.close{border:0;background:var(--soft);color:var(--brand-dark);border-radius:10px;padding:5px 11px;font-size:22px}
+.close{border:0;background:var(--soft);color:var(--navy);border-radius:10px;padding:5px 11px;font-size:22px}
 .group{margin-bottom:11px}.group label{display:block;font-size:13px;font-weight:800;margin-bottom:5px}
 textarea{min-height:95px;resize:vertical}
-.list-card{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft)}
+.list-card{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--mist)}
 .switch-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .chat-box{display:flex;flex-direction:column;height:360px}
 .chat-msgs{flex:1;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .msg{max-width:82%;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);align-self:flex-start}
-.msg.me{background:var(--soft);border-color:#93c5fd;align-self:flex-end}
+.msg.me{background:var(--soft);border-color:#c5d4e6;align-self:flex-end}
 
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){
@@ -129,15 +130,15 @@ textarea{min-height:95px;resize:vertical}
   <div class="topbar-in">
     <h1 class="brand" id="topTitle">Tus<span>Anuncios</span></h1>
     <div class="actions-top">
-      <button class="btn btn-soft" type="button" onclick="goTab('account')">👤 Cuenta</button>
-      <button class="btn btn-accent" type="button" onclick="openPublish()">➕ Publicar</button>
+      <button class="btn btn-soft" type="button" onclick="goTab('account')">Cuenta</button>
+      <button class="btn btn-teal" type="button" onclick="openPublish()">+ Publicar</button>
     </div>
   </div>
   <div class="search-wrap" id="searchWrap">
     <div class="searchbar">
       <input id="qInput" type="search" placeholder="¿Qué estás buscando?">
       <input id="cInput" list="cities" placeholder="Todas las ciudades">
-      <button class="btn btn-brand" type="button" onclick="saveSearch();renderAds()">🔍 Buscar</button>
+      <button class="btn btn-navy" type="button" onclick="saveSearch();renderAds()">Buscar</button>
     </div>
   </div>
 </header>
@@ -147,22 +148,22 @@ textarea{min-height:95px;resize:vertical}
     <section class="hero">
       <h1>Compra y vende cerca de ti</h1>
       <p>Encuentra oportunidades reales con contacto directo por WhatsApp y chat interno.</p>
-      <button class="btn btn-accent" type="button" onclick="openPublish()">➕ Publicar gratis</button>
+      <button class="btn btn-teal" type="button" onclick="openPublish()">Publicar gratis +</button>
     </section>
 
     <div class="sec-head"><h2>Explora por categorías</h2></div>
     <nav class="filters" id="catBar">
-      <button class="active" data-cat="Todos">✨ Todos</button>
-      <button data-cat="Vehículos">🚗 Vehículos</button>
-      <button data-cat="Inmobiliaria">🏠 Inmobiliaria</button>
-      <button data-cat="Electrónica">📱 Electrónica</button>
-      <button data-cat="Hogar">🛋️ Hogar</button>
-      <button data-cat="Moda">👕 Moda</button>
-      <button data-cat="Deportes">⚽ Deportes</button>
-      <button data-cat="Empleo">💼 Empleo</button>
-      <button data-cat="Servicios">🛠️ Servicios</button>
-      <button data-cat="Animales">🐾 Animales</button>
-      <button data-cat="Otros">📦 Otros</button>
+      <button class="active" data-cat="Todos">Todos</button>
+      <button data-cat="Vehículos">Vehículos</button>
+      <button data-cat="Inmobiliaria">Inmobiliaria</button>
+      <button data-cat="Electrónica">Electrónica</button>
+      <button data-cat="Hogar">Hogar</button>
+      <button data-cat="Moda">Moda</button>
+      <button data-cat="Deportes">Deportes</button>
+      <button data-cat="Empleo">Empleo</button>
+      <button data-cat="Servicios">Servicios</button>
+      <button data-cat="Animales">Animales</button>
+      <button data-cat="Otros">Otros</button>
     </nav>
 
     <div class="sec-head">
@@ -184,7 +185,7 @@ textarea{min-height:95px;resize:vertical}
 
 <section class="page" id="page-saved">
   <div class="wrap">
-    <div class="sec-head"><h2>❤️ Anuncios guardados</h2></div>
+    <div class="sec-head"><h2>Anuncios guardados</h2></div>
     <section class="grid" id="savedGrid"></section>
     <div class="empty" id="savedEmpty" hidden>No tienes anuncios guardados todavía.</div>
   </div>
@@ -205,23 +206,23 @@ textarea{min-height:95px;resize:vertical}
     </div>
 
     <div class="menu-box">
-      <button class="menu-item" type="button" onclick="openSection('ads')"><span class="menu-left"><span>📋</span><span>Mis anuncios</span></span><span class="chev">›</span></button>
-      <button class="menu-item" type="button" onclick="openSection('searches')"><span class="menu-left"><span>🔔</span><span>Mis búsquedas</span></span><span class="chev">›</span></button>
-      <button class="menu-item" type="button" onclick="openSection('credits')"><span class="menu-left"><span>🪙</span><span>Mis créditos</span></span><span class="chev">›</span></button>
-      <button class="menu-item" type="button" onclick="openSection('wallet')"><span class="menu-left"><span>👛</span><span>Mi monedero</span></span><span style="display:flex;align-items:center;gap:8px"><span class="pill">Nuevo</span><span class="chev">›</span></span></button>
-      <button class="menu-item" type="button" onclick="openSection('shipping')"><span class="menu-left"><span>📦</span><span>Mis envíos</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('ads')"><span class="menu-left"><span>Mis anuncios</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('searches')"><span class="menu-left"><span>Mis búsquedas</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('credits')"><span class="menu-left"><span>Mis créditos</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('wallet')"><span class="menu-left"><span>Mi monedero</span></span><span style="display:flex;align-items:center;gap:8px"><span class="pill">Nuevo</span><span class="chev">›</span></span></button>
+      <button class="menu-item" type="button" onclick="openSection('shipping')"><span class="menu-left"><span>Mis envíos</span></span><span class="chev">›</span></button>
     </div>
 
     <div class="menu-box">
-      <button class="menu-item" type="button" onclick="openSection('pro')"><span class="menu-left"><span>🏪</span><span>¿Eres profesional?</span></span><span class="chev">›</span></button>
-      <button class="menu-item" type="button" onclick="openSection('blog')"><span class="menu-left"><span>📰</span><span>Nuestro blog</span></span><span class="chev">›</span></button>
-      <button class="menu-item" type="button" onclick="openSection('car')"><span class="menu-left"><span>🚘</span><span>Descuentos para tu coche</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('pro')"><span class="menu-left"><span>¿Eres profesional?</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('blog')"><span class="menu-left"><span>Nuestro blog</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('car')"><span class="menu-left"><span>Descuentos para tu coche</span></span><span class="chev">›</span></button>
     </div>
 
     <div class="menu-box">
-      <button class="menu-item" type="button" onclick="openSettings()"><span class="menu-left"><span>⚙️</span><span>Ajustes</span></span><span class="chev">›</span></button>
-      <button class="menu-item" type="button" onclick="openSection('terms')"><span class="menu-left"><span>📄</span><span>Términos y condiciones</span></span><span class="chev">›</span></button>
-      <button class="menu-item" type="button" onclick="openSection('help')"><span class="menu-left"><span>❓</span><span>Ayuda</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSettings()"><span class="menu-left"><span>Ajustes</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('terms')"><span class="menu-left"><span>Términos y condiciones</span></span><span class="chev">›</span></button>
+      <button class="menu-item" type="button" onclick="openSection('help')"><span class="menu-left"><span>Ayuda</span></span><span class="chev">›</span></button>
     </div>
   </div>
 </section>
@@ -233,11 +234,11 @@ textarea{min-height:95px;resize:vertical}
 </datalist>
 
 <nav class="bottom-nav">
-  <button class="bnav active" id="nav-search" type="button" onclick="goTab('search')"><span>🔍</span><span>Buscar</span></button>
-  <button class="bnav" id="nav-saved" type="button" onclick="goTab('saved')"><span>❤️</span><span>Guardado</span></button>
-  <button class="bnav" type="button" onclick="openPublish()"><span>➕</span><span>Vender</span></button>
-  <button class="bnav" type="button" onclick="openSection('messages')"><span class="dot" id="msgDot"></span><span>💬</span><span>Mensajes</span></button>
-  <button class="bnav" id="nav-account" type="button" onclick="goTab('account')"><span>👤</span><span>Cuenta</span></button>
+  <button class="bnav active" id="nav-search" type="button" onclick="goTab('search')"><span>Buscar</span></button>
+  <button class="bnav" id="nav-saved" type="button" onclick="goTab('saved')"><span>Guardado</span></button>
+  <button class="bnav" type="button" onclick="openPublish()"><span>+ Vender</span></button>
+  <button class="bnav" type="button" onclick="openSection('messages')"><span class="dot" id="msgDot"></span><span>Mensajes</span></button>
+  <button class="bnav" id="nav-account" type="button" onclick="goTab('account')"><span>Cuenta</span></button>
 </nav>
 
 <div class="modal" id="modal">
@@ -255,16 +256,6 @@ const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 
 let ads = [], activeCat = "Todos", chatChannel = null, activeChatId = null;
 const $ = id => document.getElementById(id);
-
-function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-}
-
-function fmtTime(iso) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  return isNaN(d) ? "" : d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
-}
 
 function getAcc() {
   try {
@@ -297,12 +288,12 @@ function openProfile() {
   const a = getAcc();
   openModal("Editar perfil", `
     <form id="pfForm">
-      <div class="group"><label>Nombre</label><input id="fN" value="${esc(a.name)}" required></div>
-      <div class="group"><label>Correo</label><input id="fE" type="email" value="${esc(a.email)}"></div>
-      <div class="group"><label>Teléfono / WhatsApp</label><input id="fP" value="${esc(a.phone)}"></div>
-      <div class="group"><label>Ciudad</label><input id="fC" value="${esc(a.city)}"></div>
-      <div class="group"><label>URL foto</label><input id="fA" value="${esc(a.avatar)}"></div>
-      <button class="btn btn-brand" style="width:100%" type="submit">Guardar</button>
+      <div class="group"><label>Nombre</label><input id="fN" value="${a.name}" required></div>
+      <div class="group"><label>Correo</label><input id="fE" type="email" value="${a.email}"></div>
+      <div class="group"><label>Teléfono / WhatsApp</label><input id="fP" value="${a.phone}"></div>
+      <div class="group"><label>Ciudad</label><input id="fC" value="${a.city}"></div>
+      <div class="group"><label>URL foto</label><input id="fA" value="${a.avatar}"></div>
+      <button class="btn btn-navy" style="width:100%" type="submit">Guardar</button>
     </form>`);
   $("pfForm").onsubmit = e => {
     e.preventDefault(); const d = getAcc();
@@ -317,7 +308,7 @@ function openSettings() {
     <div class="switch-row"><span>Check verificado</span><input type="checkbox" id="sV" ${a.verified?"checked":""} style="width:auto"></div>
     <div class="switch-row"><span>Alertas</span><input type="checkbox" id="sA" ${a.alerts?"checked":""} style="width:auto"></div>
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="btn btn-brand" onclick="saveSet()">Guardar</button>
+      <button class="btn btn-navy" onclick="saveSet()">Guardar</button>
       <button class="btn btn-danger" onclick="localStorage.clear();renderProfile();closeModal()">Borrar datos</button>
     </div>`);
 }
@@ -328,38 +319,18 @@ async function openSection(key) {
   if (key === "ads") {
     const digits = a.phone.replace(/\D/g,"").slice(-9);
     const mine = digits ? ads.filter(x => String(x.phone||"").replace(/\D/g,"").endsWith(digits)) : [];
-    openModal("Mis anuncios", mine.length ? mine.map(x => `<div class="list-card"><div><strong>${esc(x.title)}</strong><div class="sub">${esc(x.price)} € · ${esc(x.city)}</div></div><button class="btn btn-danger" onclick="delAd('${esc(x.id)}')">Borrar</button></div>`).join("") : `<p class="sub">Añade tu teléfono en Editar perfil para ver tus anuncios.</p>`);
+    openModal("Mis anuncios", mine.length ? mine.map(x => `<div class="list-card"><div><strong>${x.title}</strong><div class="sub">${x.price} € · ${x.city}</div></div><button class="btn btn-danger" onclick="delAd('${x.id}')">Borrar</button></div>`).join("") : `<p class="sub">Añade tu teléfono en Editar perfil para ver tus anuncios.</p>`);
   } else if (key === "wallet") {
-    openModal("Mi monedero", `<p>Saldo: <strong>${a.wallet} €</strong></p><button class="btn btn-accent" onclick="addBal(10,0);openSection('wallet')">+ 10 €</button>`);
+    openModal("Mi monedero", `<p>Saldo: <strong>${a.wallet} €</strong></p><button class="btn btn-teal" onclick="addBal(10,0);openSection('wallet')">+ 10 €</button>`);
   } else if (key === "credits") {
-    openModal("Mis créditos", `<p>Créditos: <strong>${a.credits}</strong></p><button class="btn btn-accent" onclick="addBal(0,5);openSection('credits')">+ 5 créditos</button>`);
+    openModal("Mis créditos", `<p>Créditos: <strong>${a.credits}</strong></p><button class="btn btn-teal" onclick="addBal(0,5);openSection('credits')">+ 5 créditos</button>`);
   } else if (key === "searches") {
     const s = JSON.parse(localStorage.getItem("ta_srch")||"[]");
-    openModal("Mis búsquedas", s.length ? s.map(x => `<div class="list-card">${esc(x.q||"Todo")} · ${esc(x.c||"España")}</div>`).join("") : `<p class="sub">Sin búsquedas guardadas.</p>`);
+    openModal("Mis búsquedas", s.length ? s.map(x => `<div class="list-card">${x.q||"Todo"} · ${x.c||"España"}</div>`).join("") : `<p class="sub">Sin búsquedas guardadas.</p>`);
   } else if (key === "messages") {
     $("msgDot").classList.remove("show");
-    const { data } = db ? await db.from("messages").select("*").order("created_at",{ascending:false}).limit(150) : {data:[]};
-    const threads = new Map();
-    for (const m of (data || [])) {
-      const keyAd = String(m.ad_id ?? "general");
-      if (!threads.has(keyAd)) {
-        const ad = ads.find(x => String(x.id) === keyAd);
-        threads.set(keyAd, {
-          ad_id: keyAd,
-          title: ad?.title || `Anuncio #${keyAd}`,
-          lastSender: m.sender_name || "Usuario",
-          lastBody: m.body || "",
-          lastTime: m.created_at,
-          count: 1
-        });
-      } else {
-        threads.get(keyAd).count += 1;
-      }
-    }
-    const list = [...threads.values()];
-    openModal("Mensajes", list.length
-      ? list.map(t => `<div class="list-card"><div style="min-width:0"><strong>${esc(t.title)}</strong> <span class="tag">${t.count}</span><div class="sub">${esc(t.lastSender)}: ${esc(t.lastBody)}</div><div class="sub" style="font-size:11px">${fmtTime(t.lastTime)}</div></div><button class="btn btn-brand" onclick="openChat('${esc(t.ad_id)}')">Abrir</button></div>`).join("")
-      : `<p class="sub">Sin mensajes.</p>`);
+    const { data } = db ? await db.from("messages").select("*").order("created_at",{ascending:false}).limit(30) : {data:[]};
+    openModal("Mensajes", (data&&data.length) ? data.map(m => `<div class="list-card"><div><strong>${m.sender_name}</strong><div class="sub">${m.body}</div></div><button class="btn btn-teal" onclick="openChat('${m.ad_id}')">Abrir</button></div>`).join("") : `<p class="sub">Sin mensajes.</p>`);
   } else {
     openModal("Información", `<p class="sub">Sección disponible en TusAnuncios.</p>`);
   }
@@ -375,7 +346,7 @@ async function openChat(adId) {
       <div class="chat-msgs" id="chatMsgs">Cargando...</div>
       <form id="chatF" style="display:flex;gap:8px">
         <input id="chatTxt" required placeholder="Escribe un mensaje...">
-        <button class="btn btn-brand" type="submit">Enviar</button>
+        <button class="btn btn-navy" type="submit">Enviar</button>
       </form>
     </div>`);
   const { data } = await db.from("messages").select("*").eq("ad_id", activeChatId).order("created_at",{ascending:true});
@@ -383,14 +354,14 @@ async function openChat(adId) {
   (data||[]).forEach(m => {
     const d = document.createElement("div");
     d.className = "msg" + ((m.sender_name||"").toLowerCase() === getAcc().name.toLowerCase() ? " me" : "");
-    d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${esc(m.sender_name)}</div><div>${esc(m.body)}</div>`;
+    d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${m.sender_name}</div><div>${m.body}</div>`;
     box.appendChild(d);
   });
   box.scrollTop = box.scrollHeight;
   $("chatF").onsubmit = async e => {
     e.preventDefault(); const txt = $("chatTxt").value.trim(); if (!txt) return; $("chatTxt").value = "";
     const { data: ins } = await db.from("messages").insert([{ ad_id: activeChatId, sender_name: getAcc().name, body: txt }]).select().single();
-    if (ins) { const d = document.createElement("div"); d.className = "msg me"; d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${esc(ins.sender_name)}</div><div>${esc(ins.body)}</div>`; box.appendChild(d); box.scrollTop = box.scrollHeight; }
+    if (ins) { const d = document.createElement("div"); d.className = "msg me"; d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${ins.sender_name}</div><div>${ins.body}</div>`; box.appendChild(d); box.scrollTop = box.scrollHeight; }
   };
 }
 
@@ -401,11 +372,11 @@ function openPublish() {
       <div class="group"><label>Título *</label><input id="pT" required></div>
       <div class="group"><label>Categoría *</label><select id="pCat" required><option>Vehículos</option><option>Inmobiliaria</option><option>Electrónica</option><option>Hogar</option><option>Moda</option><option>Deportes</option><option>Empleo</option><option>Servicios</option><option>Animales</option><option>Otros</option></select></div>
       <div class="group"><label>Precio (€) *</label><input id="pPr" type="number" required></div>
-      <div class="group"><label>Ciudad *</label><input id="pCi" value="${esc(a.city)}" required></div>
-      <div class="group"><label>Teléfono *</label><input id="pPh" value="${esc(a.phone)}" required></div>
+      <div class="group"><label>Ciudad *</label><input id="pCi" value="${a.city}" required></div>
+      <div class="group"><label>Teléfono *</label><input id="pPh" value="${a.phone}" required></div>
       <div class="group"><label>Descripción *</label><textarea id="pDe" required></textarea></div>
       <div class="group"><label>Foto</label><input id="pFi" type="file" accept="image/*"></div>
-      <button class="btn btn-accent" style="width:100%" type="submit">Publicar</button>
+      <button class="btn btn-teal" style="width:100%" type="submit">Publicar</button>
     </form>`);
   $("pubForm").onsubmit = async e => {
     e.preventDefault(); let img = null; const f = $("pFi").files[0];
@@ -427,19 +398,19 @@ function cardHtml(a, saved) {
     <article class="card">
       <div class="photo">
         ${img ? `<img src="${img}" alt="">` : "🛍️"}
-        <button class="fav" type="button" onclick="toggleSave('${esc(a.id)}')">${isFav ? "❤️" : "♡"}</button>
+        <button class="fav" type="button" onclick="toggleSave('${a.id}')">${isFav ? "❤️" : "♡"}</button>
       </div>
       <div class="info">
         <div class="price">${Number(a.price||0).toLocaleString("es-ES")} €</div>
-        <div class="title">${esc(a.title || "")}</div>
-        <div class="meta"><span>📍 ${esc(a.city || "")}</span></div>
-        <div class="phone-box">📞 ${esc(a.phone || "Sin teléfono")}</div>
-        <span class="tag">${esc(a.category || "Otros")}</span>
-        <p class="desc">${esc(a.description || "")}</p>
+        <div class="title">${a.title || ""}</div>
+        <div class="meta"><span>📍 ${a.city || ""}</span></div>
+        <div class="phone-box">📞 ${a.phone || "Sin teléfono"}</div>
+        <span class="tag">${a.category || "Otros"}</span>
+        <p class="desc">${a.description || ""}</p>
         <div class="card-actions">
-          ${wa ? `<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa.length===9?"34"+wa:wa}">💬 WhatsApp</a>` : ""}
-          ${a.phone ? `<a class="btn btn-soft" href="tel:${esc(a.phone)}">📞 Llamar</a>` : ""}
-          <button class="btn btn-brand" type="button" onclick="openChat('${esc(a.id)}')">✉️ Chat interno</button>
+          ${wa ? `<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa.length===9?"34"+wa:wa}">WhatsApp</a>` : ""}
+          ${a.phone ? `<a class="btn btn-soft" href="tel:${a.phone}">Llamar</a>` : ""}
+          <button class="btn btn-teal" type="button" onclick="openChat('${a.id}')">Chat interno</button>
         </div>
       </div>
     </article>`;
