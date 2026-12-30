@@ -257,6 +257,16 @@ const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 let ads = [], activeCat = "Todos", chatChannel = null, activeChatId = null;
 const $ = id => document.getElementById(id);
 
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function fmtTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+}
+
 function getAcc() {
   try {
     const d = JSON.parse(localStorage.getItem("ta_acc") || "{}");
@@ -319,18 +329,62 @@ async function openSection(key) {
   if (key === "ads") {
     const digits = a.phone.replace(/\D/g,"").slice(-9);
     const mine = digits ? ads.filter(x => String(x.phone||"").replace(/\D/g,"").endsWith(digits)) : [];
-    openModal("Mis anuncios", mine.length ? mine.map(x => `<div class="list-card"><div><strong>${x.title}</strong><div class="sub">${x.price} € · ${x.city}</div></div><button class="btn btn-danger" onclick="delAd('${x.id}')">Borrar</button></div>`).join("") : `<p class="sub">Añade tu teléfono en Editar perfil para ver tus anuncios.</p>`);
+    openModal("Mis anuncios", mine.length ? mine.map(x => `<div class="list-card"><div><strong>${esc(x.title)}</strong><div class="sub">${esc(x.price)} € · ${esc(x.city)}</div></div><button class="btn btn-danger" onclick="delAd('${esc(x.id)}')">Borrar</button></div>`).join("") : `<p class="sub">Añade tu teléfono en Editar perfil para ver tus anuncios.</p>`);
   } else if (key === "wallet") {
     openModal("Mi monedero", `<p>Saldo: <strong>${a.wallet} €</strong></p><button class="btn btn-teal" onclick="addBal(10,0);openSection('wallet')">+ 10 €</button>`);
   } else if (key === "credits") {
     openModal("Mis créditos", `<p>Créditos: <strong>${a.credits}</strong></p><button class="btn btn-teal" onclick="addBal(0,5);openSection('credits')">+ 5 créditos</button>`);
   } else if (key === "searches") {
     const s = JSON.parse(localStorage.getItem("ta_srch")||"[]");
-    openModal("Mis búsquedas", s.length ? s.map(x => `<div class="list-card">${x.q||"Todo"} · ${x.c||"España"}</div>`).join("") : `<p class="sub">Sin búsquedas guardadas.</p>`);
+    openModal("Mis búsquedas", s.length ? s.map(x => `<div class="list-card">${esc(x.q||"Todo")} · ${esc(x.c||"España")}</div>`).join("") : `<p class="sub">Sin búsquedas guardadas.</p>`);
   } else if (key === "messages") {
     $("msgDot").classList.remove("show");
-    const { data } = db ? await db.from("messages").select("*").order("created_at",{ascending:false}).limit(30) : {data:[]};
-    openModal("Mensajes", (data&&data.length) ? data.map(m => `<div class="list-card"><div><strong>${m.sender_name}</strong><div class="sub">${m.body}</div></div><button class="btn btn-teal" onclick="openChat('${m.ad_id}')">Abrir</button></div>`).join("") : `<p class="sub">Sin mensajes.</p>`);
+    if (!db) return openModal("Mensajes", `<p class="sub">Sin conexión a Supabase.</p>`);
+
+    const { data, error } = await db
+      .from("messages")
+      .select("id, ad_id, sender_name, body, created_at")
+      .order("created_at", { ascending: false })
+      .limit(150);
+
+    if (error) return openModal("Mensajes", `<p class="sub">Error: ${esc(error.message)}</p>`);
+
+    const threads = new Map();
+    for (const m of (data || [])) {
+      const keyAd = String(m.ad_id ?? "general");
+      if (!threads.has(keyAd)) {
+        const ad = ads.find(x => String(x.id) === keyAd);
+        threads.set(keyAd, {
+          ad_id: keyAd,
+          title: ad?.title || `Anuncio #${keyAd}`,
+          lastSender: m.sender_name || "Usuario",
+          lastBody: m.body || "",
+          lastTime: m.created_at,
+          count: 1
+        });
+      } else {
+        threads.get(keyAd).count += 1;
+      }
+    }
+
+    const list = [...threads.values()];
+    openModal("Mensajes", list.length
+      ? list.map(t => `
+          <div class="list-card">
+            <div style="min-width:0">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <strong>${esc(t.title)}</strong>
+                <span class="tag">${t.count}</span>
+              </div>
+              <div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                ${esc(t.lastSender)}: ${esc(t.lastBody)}
+              </div>
+              <div class="sub" style="font-size:11px">${fmtTime(t.lastTime)}</div>
+            </div>
+            <button class="btn btn-teal" type="button" onclick="openChat('${esc(t.ad_id)}')">Abrir</button>
+          </div>
+        `).join("")
+      : `<p class="sub">Sin mensajes.</p>`);
   } else {
     openModal("Información", `<p class="sub">Sección disponible en TusAnuncios.</p>`);
   }
@@ -354,14 +408,14 @@ async function openChat(adId) {
   (data||[]).forEach(m => {
     const d = document.createElement("div");
     d.className = "msg" + ((m.sender_name||"").toLowerCase() === getAcc().name.toLowerCase() ? " me" : "");
-    d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${m.sender_name}</div><div>${m.body}</div>`;
+    d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${esc(m.sender_name)}</div><div>${esc(m.body)}</div>`;
     box.appendChild(d);
   });
   box.scrollTop = box.scrollHeight;
   $("chatF").onsubmit = async e => {
     e.preventDefault(); const txt = $("chatTxt").value.trim(); if (!txt) return; $("chatTxt").value = "";
     const { data: ins } = await db.from("messages").insert([{ ad_id: activeChatId, sender_name: getAcc().name, body: txt }]).select().single();
-    if (ins) { const d = document.createElement("div"); d.className = "msg me"; d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${ins.sender_name}</div><div>${ins.body}</div>`; box.appendChild(d); box.scrollTop = box.scrollHeight; }
+    if (ins) { const d = document.createElement("div"); d.className = "msg me"; d.innerHTML = `<div class="sub" style="font-size:11px;font-weight:700">${esc(ins.sender_name)}</div><div>${esc(ins.body)}</div>`; box.appendChild(d); box.scrollTop = box.scrollHeight; }
   };
 }
 
@@ -402,15 +456,15 @@ function cardHtml(a, saved) {
       </div>
       <div class="info">
         <div class="price">${Number(a.price||0).toLocaleString("es-ES")} €</div>
-        <div class="title">${a.title || ""}</div>
-        <div class="meta"><span>📍 ${a.city || ""}</span></div>
-        <div class="phone-box">📞 ${a.phone || "Sin teléfono"}</div>
-        <span class="tag">${a.category || "Otros"}</span>
-        <p class="desc">${a.description || ""}</p>
+        <div class="title">${esc(a.title || "")}</div>
+        <div class="meta"><span>📍 ${esc(a.city || "")}</span></div>
+        <div class="phone-box">📞 ${esc(a.phone || "Sin teléfono")}</div>
+        <span class="tag">${esc(a.category || "Otros")}</span>
+        <p class="desc">${esc(a.description || "")}</p>
         <div class="card-actions">
           ${wa ? `<a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa.length===9?"34"+wa:wa}">WhatsApp</a>` : ""}
-          ${a.phone ? `<a class="btn btn-soft" href="tel:${a.phone}">Llamar</a>` : ""}
-          <button class="btn btn-teal" type="button" onclick="openChat('${a.id}')">Chat interno</button>
+          ${a.phone ? `<a class="btn btn-soft" href="tel:${esc(a.phone)}">Llamar</a>` : ""}
+          <button class="btn btn-teal" type="button" onclick="openChat('${esc(a.id)}')">Chat interno</button>
         </div>
       </div>
     </article>`;
