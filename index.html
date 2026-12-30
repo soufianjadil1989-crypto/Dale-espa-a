@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>TusAnuncios</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -134,6 +136,10 @@ textarea{min-height:95px;resize:vertical}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
         Cuenta
       </button>
+      <button class="btn btn-soft" id="installBtn" type="button" hidden onclick="installApp()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Instalar app
+      </button>
       <button class="btn btn-accent" type="button" onclick="openPublish()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
         Publicar
@@ -157,10 +163,16 @@ textarea{min-height:95px;resize:vertical}
     <section class="hero">
       <h1>Compra y vende cerca de ti</h1>
       <p>Encuentra oportunidades reales con contacto directo por WhatsApp y chat interno.</p>
-      <button class="btn btn-accent" type="button" onclick="openPublish()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
-        Publicar gratis
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-accent" type="button" onclick="openPublish()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          Publicar gratis
+        </button>
+        <button class="btn btn-soft" id="heroInstallBtn" type="button" onclick="installApp()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Instalar app
+        </button>
+      </div>
     </section>
 
     <div class="sec-head"><h2>Explora por categorías</h2></div>
@@ -315,7 +327,7 @@ const SUPABASE_KEY = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
 const STORAGE_BUCKET = "ad-images";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-let ads = [], activeCat = "Todos", chatChannel = null, activeChatId = null;
+let ads = [], activeCat = "Todos", chatChannel = null, activeChatId = null, deferredPrompt = null;
 const $ = id => document.getElementById(id);
 
 function esc(s) {
@@ -571,6 +583,25 @@ function renderSaved() {
   const list = ads.filter(a => saved.has(String(a.id)));
   $("savedGrid").innerHTML = list.map(a => cardHtml(a, saved)).join("");
   $("savedEmpty").hidden = list.length > 0;
+}
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if ($("installBtn")) $("installBtn").hidden = false;
+});
+async function installApp() {
+  if (!deferredPrompt) {
+    alert("من قائمة المتصفح (⋮) اختار: Instalar aplicación / Añadir a pantalla de inicio");
+    return;
+  }
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  if ($("installBtn")) $("installBtn").hidden = true;
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 $("catBar").addEventListener("click", e => {
