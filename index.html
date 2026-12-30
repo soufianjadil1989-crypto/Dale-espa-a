@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1d4ed8">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>TusAnuncios</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -122,7 +120,7 @@ textarea{min-height:95px;resize:vertical}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .photo{height:138px}
   .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .actions-top .btn-cuenta{display:none}
+  .actions-top .btn-soft{display:none}
 }
 </style>
 </head>
@@ -132,13 +130,9 @@ textarea{min-height:95px;resize:vertical}
   <div class="topbar-in">
     <h1 class="brand" id="topTitle">Tus<span>Anuncios</span></h1>
     <div class="actions-top">
-      <button class="btn btn-soft btn-cuenta" type="button" onclick="goTab('account')">
+      <button class="btn btn-soft" type="button" onclick="goTab('account')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
         Cuenta
-      </button>
-      <button class="btn btn-soft" id="installBtn" type="button" onclick="installApp()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-        Instalar app
       </button>
       <button class="btn btn-accent" type="button" onclick="openPublish()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
@@ -163,16 +157,10 @@ textarea{min-height:95px;resize:vertical}
     <section class="hero">
       <h1>Compra y vende cerca de ti</h1>
       <p>Encuentra oportunidades reales con contacto directo por WhatsApp y chat interno.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-accent" type="button" onclick="openPublish()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
-          Publicar gratis
-        </button>
-        <button class="btn btn-soft" id="heroInstallBtn" type="button" onclick="installApp()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          Instalar app
-        </button>
-      </div>
+      <button class="btn btn-accent" type="button" onclick="openPublish()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+        Publicar gratis
+      </button>
     </section>
 
     <div class="sec-head"><h2>Explora por categorías</h2></div>
@@ -327,7 +315,7 @@ const SUPABASE_KEY = "sb_publishable_5m1moR0yVNtflykP1udM0Q__JUsST8o";
 const STORAGE_BUCKET = "ad-images";
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-let ads = [], activeCat = "Todos", chatChannel = null, activeChatId = null, deferredPrompt = null;
+let ads = [], activeCat = "Todos", chatChannel = null, activeChatId = null;
 const $ = id => document.getElementById(id);
 
 function esc(s) {
@@ -583,36 +571,6 @@ function renderSaved() {
   const list = ads.filter(a => saved.has(String(a.id)));
   $("savedGrid").innerHTML = list.map(a => cardHtml(a, saved)).join("");
   $("savedEmpty").hidden = list.length > 0;
-}
-
-const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-function setInstallVisible(show) {
-  if ($("installBtn")) $("installBtn").hidden = !show;
-  if ($("heroInstallBtn")) $("heroInstallBtn").hidden = !show;
-}
-if (isStandalone) setInstallVisible(false);
-
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredPrompt = e;
-  setInstallVisible(true);
-});
-window.addEventListener("appinstalled", () => {
-  deferredPrompt = null;
-  setInstallVisible(false);
-});
-async function installApp() {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    setInstallVisible(false);
-    return;
-  }
-  alert("افتح قائمة المتصفح (⋮) ثم اختر: Instalar aplicación أو Añadir a pantalla de inicio.");
-}
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 $("catBar").addEventListener("click", e => {
